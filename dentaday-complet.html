@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark" data-lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dentaday — Plateforme Médicale Dentaire</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ════════════════════════════════
+   THEME TOKENS
+════════════════════════════════ */
+[data-theme="dark"]{
+  --bg:#0D1117;--surf:#161B22;--surf2:#1C2333;--surf3:#242F44;
+  --brd:#2A3547;--brd2:#334059;
+  --txt:#E6EDF3;--txt2:#8B949E;--txt3:#4A5568;
+  --teal:#00D4C4;--teal2:rgba(0,212,196,.13);--tealG:rgba(0,212,196,.28);
+  --gold:#F0A500;--gold2:rgba(240,165,0,.12);
+  --red:#FF4D6A;--red2:rgba(255,77,106,.12);--redG:rgba(255,77,106,.22);
+  --green:#2DD4BF;--green2:rgba(45,212,191,.12);
+  --blue:#60A5FA;--blue2:rgba(96,165,250,.12);
+  --purple:#A78BFA;--purple2:rgba(167,139,250,.12);
+  --sh:0 4px 24px rgba(0,0,0,.45);--sh2:0 2px 10px rgba(0,0,0,.3);
+  --inp-bg:#1C2333;
+}
+[data-theme="light"]{
+  --bg:#F0F4F8;--surf:#FFFFFF;--surf2:#F5F8FC;--surf3:#EBF0F7;
+  --brd:#D0DAE8;--brd2:#B8CBDE;
+  --txt:#0D1117;--txt2:#4A6078;--txt3:#94A3B8;
+  --teal:#0891B2;--teal2:rgba(8,145,178,.1);--tealG:rgba(8,145,178,.2);
+  --gold:#D97706;--gold2:rgba(217,119,6,.1);
+  --red:#DC2626;--red2:rgba(220,38,38,.08);--redG:rgba(220,38,38,.16);
+  --green:#059669;--green2:rgba(5,150,105,.1);
+  --blue:#2563EB;--blue2:rgba(37,99,235,.1);
+  --purple:#7C3AED;--purple2:rgba(124,58,237,.1);
+  --sh:0 4px 20px rgba(13,17,23,.1);--sh2:0 2px 8px rgba(13,17,23,.07);
+  --inp-bg:#FFFFFF;
+}
+
+:root{
+  --ff:'Outfit',system-ui,sans-serif;
+  --ff-ar:'Noto Naskh Arabic',system-ui,sans-serif;
+  --fd:'Playfair Display',Georgia,serif;
+  --fm:'DM Mono',monospace;
+  --r:10px;--rl:16px;--rxl:22px;
+  --dur:.22s;--ease:cubic-bezier(.4,0,.2,1);
+}
+
+html{scroll-behavior:smooth}
+body{font-family:var(--ff);color:var(--txt);background:var(--bg);min-height:100vh;line-height:1.6;transition:background .3s,color .3s}
+[data-lang="ar"] body,[data-lang="ar"] *{font-family:var(--ff-ar)!important;direction:rtl}
+[data-lang="ar"] .fd-txt{font-family:var(--ff-ar)!important}
+
+/* ════ GLOBAL UTILS ════ */
+.fd-txt{font-family:var(--fd)}
+.hidden{display:none!important}
+.flex{display:flex}
+.items-c{align-items:center}
+.gap-8{gap:8px}
+.gap-12{gap:12px}
+.gap-16{gap:16px}
+.ml-a{margin-left:auto}
+.mr-a{margin-right:auto}
+[data-lang="ar"] .ml-a{margin-left:0;margin-right:auto}
+[data-lang="ar"] .mr-a{margin-right:0;margin-left:auto}
+
+/* ════ SCROLLBAR ════ */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--brd2);border-radius:10px}
+
+/* ════════════════════════════════
+   PORTAL SWITCHER (Landing)
+════════════════════════════════ */
+#portal-screen{
+  min-height:100vh;display:flex;flex-direction:column;
+  background:var(--bg);position:relative;overflow:hidden;
+}
+#portal-screen::before{
+  content:'';position:absolute;top:-200px;right:-200px;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,var(--teal2) 0%,transparent 70%);
+  pointer-events:none;
+}
+#portal-screen::after{
+  content:'';position:absolute;bottom:-150px;left:-150px;
+  width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,var(--blue2) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* ════ TOP NAV ════ */
+.top-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 5%;border-bottom:1px solid var(--brd);
+  background:var(--surf);position:sticky;top:0;z-index:200;
+  backdrop-filter:blur(12px);
+}
+.logo-wrap{display:flex;align-items:center;gap:10px;text-decoration:none;cursor:pointer}
+.logo-sq{width:36px;height:36px;border-radius:10px;background:var(--teal);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px var(--tealG)}
+.logo-sq svg{width:20px;height:20px;fill:var(--bg)}
+.logo-nm{font-family:var(--fd);font-size:1.35rem;color:var(--txt)}
+.logo-nm span{color:var(--teal)}
+.nav-controls{display:flex;align-items:center;gap:8px}
+
+/* ════ THEME + LANG TOGGLE ════ */
+.ctrl-btn{
+  display:flex;align-items:center;gap:7px;
+  padding:7px 14px;border-radius:50px;
+  background:var(--surf2);border:1px solid var(--brd);
+  color:var(--txt2);font-family:var(--ff);font-size:.78rem;font-weight:600;
+  cursor:pointer;transition:all var(--dur) var(--ease);white-space:nowrap;
+}
+.ctrl-btn:hover{border-color:var(--teal);color:var(--teal)}
+.track{width:36px;height:18px;border-radius:50px;background:var(--surf3);border:1px solid var(--brd2);position:relative;transition:background .3s;flex-shrink:0}
+[data-theme="light"] .track{background:var(--teal)}
+.thumb{width:12px;height:12px;border-radius:50%;background:var(--txt3);position:absolute;top:2px;left:2px;transition:left .25s var(--ease),background .3s}
+[data-theme="light"] .thumb{left:20px;background:#fff}
+[data-lang="ar"] .thumb{left:auto;right:2px}
+[data-lang="ar"][data-theme="light"] .thumb{right:20px}
+.lang-flag{font-size:.9rem}
+
+/* Hamburger */
+.ham-btn{display:none;flex-direction:column;gap:4px;padding:8px;cursor:pointer;background:var(--surf2);border:1px solid var(--brd);border-radius:8px}
+.ham-btn span{width:20px;height:2px;background:var(--txt);border-radius:2px;transition:all .3s}
+.mob-nav-open .ham-btn span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
+.mob-nav-open .ham-btn span:nth-child(2){opacity:0}
+.mob-nav-open .ham-btn span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+.mob-nav-menu{display:none;flex-direction:column;gap:8px;padding:14px 5%;background:var(--surf);border-bottom:1px solid var(--brd)}
+.mob-nav-open .mob-nav-menu{display:flex}
+
+/* ════ HERO SECTION ════ */
+.hero{
+  padding:70px 5% 60px;text-align:center;
+  position:relative;z-index:1;
+}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--teal2);border:1px solid var(--tealG);color:var(--teal);font-size:.75rem;font-weight:700;padding:5px 14px;border-radius:50px;margin-bottom:20px;letter-spacing:.04em}
+.hero h1{font-family:var(--fd);font-size:clamp(2.2rem,5vw,3.6rem);color:var(--txt);line-height:1.12;margin-bottom:16px}
+.hero h1 em{font-style:italic;color:var(--teal)}
+.hero p{font-size:1rem;color:var(--txt2);max-width:580px;margin:0 auto 36px;line-height:1.7}
+
+/* ════ PORTAL CARDS ════ */
+.portals{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;max-width:1100px;margin:0 auto;padding:0 5% 60px;position:relative;z-index:1}
+.portal-card{
+  background:var(--surf);border:1px solid var(--brd);border-radius:var(--rxl);
+  padding:28px 24px;cursor:pointer;text-align:center;
+  transition:all .3s var(--ease);position:relative;overflow:hidden;
+}
+.portal-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--rxl) var(--rxl) 0 0}
+.portal-card:nth-child(1)::before{background:var(--blue)}
+.portal-card:nth-child(2)::before{background:var(--green)}
+.portal-card:nth-child(3)::before{background:var(--gold)}
+.portal-card:nth-child(4)::before{background:var(--purple)}
+.portal-card:hover{transform:translateY(-5px);box-shadow:var(--sh);border-color:var(--brd2)}
+.portal-icon{width:60px;height:60px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto 16px}
+.portal-card:nth-child(1) .portal-icon{background:var(--blue2)}
+.portal-card:nth-child(2) .portal-icon{background:var(--green2)}
+.portal-card:nth-child(3) .portal-icon{background:var(--gold2)}
+.portal-card:nth-child(4) .portal-icon{background:var(--purple2)}
+.portal-card h3{font-size:1.05rem;font-weight:700;color:var(--txt);margin-bottom:8px}
+.portal-card p{font-size:.83rem;color:var(--txt2);line-height:1.6;margin-bottom:18px}
+.portal-enter{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 18px;border-radius:8px;
+  font-size:.82rem;font-weight:700;
+  transition:all var(--dur) var(--ease);cursor:pointer;border:none;font-family:var(--ff);
+}
+.portal-card:nth-child(1) .portal-enter{background:var(--blue2);color:var(--blue)}
+.portal-card:nth-child(2) .portal-enter{background:var(--green2);color:var(--green)}
+.portal-card:nth-child(3) .portal-enter{background:var(--gold2);color:var(--gold)}
+.portal-card:nth-child(4) .portal-enter{background:var(--purple2);color:var(--purple)}
+.portal-enter:hover{opacity:.8;transform:scale(.98)}
+
+/* ════════════════════════════════
+   APP SCREEN (Portals)
+════════════════════════════════ */
+#app-screen{display:none;min-height:100vh;flex-direction:column}
+#app-screen.active{display:flex}
+
+/* ════ APP NAV ════ */
+.app-nav{
+  background:var(--surf);border-bottom:1px solid var(--brd);
+  padding:0 4%;display:flex;align-items:center;justify-content:space-between;
+  height:60px;position:sticky;top:0;z-index:200;gap:12px;
+}
+.app-nav .logo-wrap{flex-shrink:0}
+.portal-badge{
+  display:flex;align-items:center;gap:6px;
+  background:var(--teal2);border:1px solid var(--tealG);
+  color:var(--teal);font-size:.72rem;font-weight:700;
+  padding:4px 12px;border-radius:50px;white-space:nowrap;
+}
+.tab-nav{display:flex;gap:2px;overflow-x:auto;flex:1;justify-content:center;-ms-overflow-style:none;scrollbar-width:none}
+.tab-nav::-webkit-scrollbar{display:none}
+.tab-btn{
+  padding:8px 14px;border:none;background:transparent;
+  font-family:var(--ff);font-size:.8rem;font-weight:600;
+  color:var(--txt2);cursor:pointer;border-bottom:2px solid transparent;
+  white-space:nowrap;transition:all var(--dur) var(--ease);
+  display:flex;align-items:center;gap:6px;height:60px;
+}
+.tab-btn:hover{color:var(--txt)}
+.tab-btn.active{color:var(--teal);border-bottom-color:var(--teal)}
+
+/* ════ PAGE CONTENT ════ */
+.app-content{flex:1;overflow-y:auto}
+.page{display:none;padding:24px 4%;animation:fadeUp .25s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ════════════════════════════════
+   SHARED COMPONENTS
+════════════════════════════════ */
+.card{background:var(--surf);border:1px solid var(--brd);border-radius:var(--rl);padding:22px;box-shadow:var(--sh2)}
+.card+.card{margin-top:16px}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:8px}
+.card-ttl{font-size:.92rem;font-weight:700;color:var(--txt);display:flex;align-items:center;gap:8px}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:50px;font-size:.7rem;font-weight:700;letter-spacing:.03em}
+.b-teal{background:var(--teal2);color:var(--teal);border:1px solid var(--tealG)}
+.b-green{background:var(--green2);color:var(--green)}
+.b-red{background:var(--red2);color:var(--red)}
+.b-gold{background:var(--gold2);color:var(--gold)}
+.b-purple{background:var(--purple2);color:var(--purple)}
+.b-slate{background:var(--surf3);color:var(--txt2)}
+
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.sec-ttl{font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--txt);display:flex;align-items:center;gap:8px}
+.pulse{width:8px;height:8px;border-radius:50%;animation:blink 1.4s infinite}
+.p-amber{background:var(--gold)}.p-green{background:var(--green)}.p-red{background:var(--red)}.p-teal{background:var(--teal)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ════ FORMS ════ */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:.76rem;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.05em}
+.form-group input,.form-group select,.form-group textarea{
+  padding:10px 14px;border-radius:var(--r);
+  border:1.5px solid var(--brd);background:var(--inp-bg);
+  font-family:var(--ff);font-size:.875rem;color:var(--txt);
+  outline:none;transition:border var(--dur) var(--ease);
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--teal)}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-group select{cursor:pointer}
+.form-section-ttl{
+  font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--teal);margin:20px 0 12px;padding-bottom:6px;
+  border-bottom:1px solid var(--brd);
+}
+.avatar-upload{
+  display:flex;align-items:center;gap:16px;
+  padding:16px;background:var(--surf2);border-radius:var(--rl);
+  border:1.5px dashed var(--brd2);cursor:pointer;margin-bottom:20px;
+  transition:border-color var(--dur);
+}
+.avatar-upload:hover{border-color:var(--teal)}
+.avatar-placeholder{
+  width:70px;height:70px;border-radius:50%;
+  background:var(--teal2);border:2px solid var(--teal);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;flex-shrink:0;position:relative;overflow:hidden;
+}
+.avatar-placeholder img{width:100%;height:100%;object-fit:cover;display:none}
+.avatar-upload-input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.btn-primary{
+  padding:11px 24px;border-radius:var(--r);
+  background:var(--teal);color:var(--bg);
+  border:none;font-family:var(--ff);font-size:.875rem;font-weight:700;
+  cursor:pointer;transition:all var(--dur) var(--ease);
+  display:inline-flex;align-items:center;gap:7px;
+}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+.btn-sec{
+  padding:11px 22px;border-radius:var(--r);
+  background:var(--surf2);border:1.5px solid var(--brd);
+  color:var(--txt2);font-family:var(--ff);font-size:.875rem;font-weight:600;
+  cursor:pointer;transition:all var(--dur) var(--ease);
+}
+.btn-sec:hover{background:var(--surf3);color:var(--txt)}
+.btn-danger{
+  padding:11px 22px;border-radius:var(--r);
+  background:var(--red2);border:1.5px solid rgba(255,77,106,.3);
+  color:var(--red);font-family:var(--ff);font-size:.875rem;font-weight:700;
+  cursor:pointer;transition:all var(--dur) var(--ease);
+  display:inline-flex;align-items:center;gap:7px;
+}
+.btn-danger:hover{background:var(--redG)}
+.btn-accept{
+  flex:1;padding:11px;border-radius:10px;
+  background:var(--green2);border:1.5px solid rgba(45,212,191,.35);
+  color:var(--green);font-family:var(--ff);font-size:.875rem;font-weight:700;
+  cursor:pointer;transition:all var(--dur) var(--ease);
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn-accept:hover{filter:brightness(1.1);box-shadow:0 0 18px var(--green2)}
+.btn-reject{
+  flex:1;padding:11px;border-radius:10px;
+  background:var(--red2);border:1.5px solid rgba(255,77,106,.3);
+  color:var(--red);font-family:var(--ff);font-size:.875rem;font-weight:700;
+  cursor:pointer;transition:all var(--dur) var(--ease);
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn-reject:hover{filter:brightness(1.1);box-shadow:0 0 18px var(--redG)}
+
+/* ════ STATS ════ */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.stat-card{
+  background:var(--surf);border:1px solid var(--brd);border-radius:var(--rl);
+  padding:18px;position:relative;overflow:hidden;box-shadow:var(--sh2);
+  transition:all var(--dur) var(--ease);
+}
+.stat-card:hover{border-color:var(--brd2);box-shadow:var(--sh)}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2.5px}
+.stat-card.c-teal::after{background:var(--teal)}
+.stat-card.c-green::after{background:var(--green)}
+.stat-card.c-red::after{background:var(--red)}
+.stat-card.c-gold::after{background:var(--gold)}
+.stat-lbl{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--txt3);margin-bottom:8px}
+.stat-num{font-family:var(--fd);font-size:2.1rem;color:var(--txt);line-height:1}
+.stat-sub{font-size:.69rem;color:var(--txt3);margin-top:3px}
+.stat-ico{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:1.8rem;opacity:.1}
+[data-lang="ar"] .stat-ico{right:auto;left:14px}
+
+/* ════ REQUEST CARDS ════ */
+.req-list{display:flex;flex-direction:column;gap:12px}
+.req-card{
+  background:var(--surf);border:1px solid var(--brd);border-radius:var(--rl);
+  padding:18px;position:relative;overflow:hidden;
+  transition:all .3s var(--ease);box-shadow:var(--sh2);
+}
+.req-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:3px;border-radius:3px 0 0 3px}
+[data-lang="ar"] .req-card::before{left:auto;right:0;border-radius:0 3px 3px 0}
+.req-card.u-urgent::before{background:var(--red);box-shadow:0 0 10px var(--redG)}
+.req-card.u-normal::before{background:var(--gold)}
+.req-card.u-low::before{background:var(--teal)}
+.req-card.s-accepted{opacity:.65;background:var(--green2)}
+.req-card.s-rejected{opacity:.5;background:var(--red2)}
+.req-card:hover:not(.s-accepted):not(.s-rejected){border-color:var(--brd2);box-shadow:var(--sh);transform:translateY(-2px)}
+.req-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.req-av{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;color:var(--bg);flex-shrink:0}
+.req-info{flex:1;min-width:0}
+.req-nm{font-size:.95rem;font-weight:700;color:var(--txt);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.req-id{font-family:var(--fm);font-size:.63rem;color:var(--txt3);background:var(--surf2);padding:2px 7px;border-radius:4px;border:1px solid var(--brd)}
+.req-metas{display:flex;gap:10px;margin-top:4px;flex-wrap:wrap}
+.req-mi{font-size:.75rem;color:var(--txt2);display:flex;align-items:center;gap:4px}
+.urg-bdg{font-size:.69rem;font-weight:800;padding:4px 10px;border-radius:50px;margin-left:auto;flex-shrink:0}
+[data-lang="ar"] .urg-bdg{margin-left:0;margin-right:auto}
+.ub-u{background:var(--red2);color:var(--red);border:1px solid rgba(255,77,106,.25)}
+.ub-n{background:var(--gold2);color:var(--gold);border:1px solid rgba(240,165,0,.25)}
+.ub-l{background:var(--teal2);color:var(--teal);border:1px solid var(--tealG)}
+.req-symp{background:var(--surf2);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;border:1px solid var(--brd)}
+.req-symp-lbl{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--txt3);margin-bottom:4px}
+.req-symp-txt{font-size:.83rem;color:var(--txt2);line-height:1.6}
+.req-files{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap}
+.file-th{width:44px;height:44px;border-radius:8px;background:var(--surf2);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:1.1rem;cursor:pointer;transition:var(--dur) var(--ease)}
+.file-th:hover{border-color:var(--teal);transform:scale(1.06)}
+.req-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.req-ts{font-family:var(--fm);font-size:.65rem;color:var(--txt3);margin-left:auto}
+[data-lang="ar"] .req-ts{margin-left:0;margin-right:auto}
+.status-bdg{padding:8px 14px;border-radius:9px;font-size:.78rem;font-weight:700;margin-left:auto}
+[data-lang="ar"] .status-bdg{margin-left:0;margin-right:auto}
+.sb-acc{background:var(--green2);color:var(--green);border:1px solid rgba(45,212,191,.3)}
+.sb-rej{background:var(--red2);color:var(--red);border:1px solid rgba(255,77,106,.25)}
+
+/* ════ UPLOAD ZONES ════ */
+.upload-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.upload-zone{
+  border:2px dashed var(--brd2);border-radius:var(--rl);
+  padding:22px 14px;text-align:center;cursor:pointer;
+  background:var(--surf);transition:all var(--dur) var(--ease);position:relative;overflow:hidden;
+}
+.upload-zone:hover{border-color:var(--teal);background:var(--teal2)}
+.upload-zone.has-file{border-style:solid;border-color:var(--green);background:var(--green2)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-ico{font-size:1.7rem;margin-bottom:8px}
+.upload-zone h5{font-size:.8rem;font-weight:700;color:var(--txt);margin-bottom:4px}
+.upload-zone p{font-size:.72rem;color:var(--txt3)}
+.upload-zone .fmt{font-size:.68rem;color:var(--txt3);background:var(--surf3);padding:3px 9px;border-radius:50px;margin-top:7px;display:inline-block}
+.upload-prev{width:100%;height:75px;object-fit:cover;border-radius:7px;margin-bottom:7px;display:none}
+
+/* ════ CHIPS ════ */
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.chip{padding:5px 12px;border-radius:50px;border:1.5px solid var(--brd);background:var(--surf);font-size:.75rem;font-weight:600;color:var(--txt2);cursor:pointer;transition:all var(--dur) var(--ease)}
+.chip.on{background:var(--teal2);border-color:var(--teal);color:var(--teal)}
+
+/* ════ TIMER ════ */
+.timer-wrap{text-align:center;padding:8px 0}
+.timer-ring{position:relative;width:190px;height:190px;margin:0 auto 18px}
+.timer-ring svg{width:190px;height:190px;transform:rotate(-90deg)}
+.tr-bg{fill:none;stroke:var(--brd2);stroke-width:10}
+.tr-prog{fill:none;stroke:var(--teal);stroke-width:10;stroke-linecap:round;stroke-dasharray:535;stroke-dashoffset:0;transition:stroke-dashoffset .5s linear}
+.timer-inner{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.timer-disp{font-family:var(--fd);font-size:2.6rem;color:var(--txt);line-height:1}
+.timer-stat{font-size:.72rem;color:var(--txt3);margin-top:3px}
+.timer-phase{display:inline-block;background:var(--teal2);color:var(--teal);font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:50px;margin-bottom:14px}
+.timer-btns{display:flex;gap:8px;justify-content:center}
+.tbtn{padding:9px 20px;border-radius:9px;border:none;font-family:var(--ff);font-size:.83rem;font-weight:700;cursor:pointer;transition:all var(--dur) var(--ease)}
+.tbtn-start{background:var(--teal);color:var(--bg)}
+.tbtn-start:hover{opacity:.88}
+.tbtn-start.running{background:var(--red);color:#fff}
+.tbtn-reset{background:var(--surf2);color:var(--txt2);border:1px solid var(--brd)}
+.tbtn-reset:hover{background:var(--surf3)}
+.zones{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.zone{padding:4px 10px;border-radius:50px;font-size:.72rem;font-weight:600;border:1.5px solid var(--brd);color:var(--txt3);transition:all .3s}
+.zone.current{background:var(--teal2);border-color:var(--teal);color:var(--teal)}
+.zone.done{background:var(--green2);border-color:var(--green);color:var(--green)}
+.brush-sessions{display:flex;gap:8px;margin-top:14px}
+.bs-item{flex:1;padding:7px;border-radius:8px;background:var(--surf2);text-align:center;font-size:.75rem;font-weight:700;color:var(--txt3);border:1px solid var(--brd);transition:all .3s}
+.bs-item.done{background:var(--green2);color:var(--green);border-color:var(--green)}
+
+/* ════ TECHNIQUE ════ */
+.tech-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.tech-btn{padding:6px 13px;border-radius:50px;border:1.5px solid var(--brd);background:var(--surf);font-family:var(--ff);font-size:.78rem;font-weight:600;color:var(--txt2);cursor:pointer;transition:all var(--dur) var(--ease)}
+.tech-btn.active,.tech-btn:hover{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.tech-display{background:var(--surf2);border-radius:var(--r);padding:16px;border:1px solid var(--brd);margin-bottom:12px}
+.tech-display h4{font-size:.9rem;font-weight:700;color:var(--txt);margin-bottom:8px}
+.tech-display p{font-size:.83rem;color:var(--txt2);line-height:1.65;margin-bottom:8px}
+.tech-steps{list-style:none;display:flex;flex-direction:column;gap:6px}
+.tech-steps li{display:flex;gap:9px;font-size:.82rem;color:var(--txt2)}
+.sn{width:20px;height:20px;border-radius:50%;background:var(--teal);color:var(--bg);font-size:.68rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+
+/* ════ ALARM ════ */
+.alarm-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.alarm-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--surf2);border-radius:9px;border:1px solid var(--brd)}
+.alarm-time{font-family:var(--fd);font-size:1.05rem;color:var(--txt)}
+.alarm-lbl{font-size:.73rem;color:var(--txt3)}
+.toggle{width:40px;height:22px;border-radius:50px;background:var(--surf3);border:1.5px solid var(--brd2);position:relative;cursor:pointer;transition:background .22s;flex-shrink:0}
+.toggle.on{background:var(--teal)}
+.toggle::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .22s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.toggle.on::after{left:20px}
+.alarm-add{display:flex;gap:7px;margin-top:8px}
+.alarm-add input{flex:1;padding:8px 11px;border-radius:8px;border:1.5px solid var(--brd);background:var(--inp-bg);font-family:var(--ff);font-size:.83rem;color:var(--txt);outline:none}
+.alarm-add input:focus{border-color:var(--teal)}
+.alarm-add button{padding:8px 14px;border-radius:8px;background:var(--teal);color:var(--bg);border:none;font-family:var(--ff);font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap}
+
+/* ════ CONSEIL NOTIF ════ */
+.notif-card{
+  background:linear-gradient(135deg,var(--teal2),var(--blue2));
+  border:1px solid var(--tealG);border-radius:var(--rl);padding:20px 22px;
+  display:flex;gap:14px;margin-bottom:18px;
+}
+.notif-ico{width:46px;height:46px;border-radius:13px;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.notif-tag{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--teal);margin-bottom:4px}
+.notif-ttl{font-size:.95rem;font-weight:700;color:var(--txt);margin-bottom:5px}
+.notif-body{font-size:.83rem;color:var(--txt2);line-height:1.65}
+.notif-meta{font-size:.72rem;color:var(--txt3);margin-top:7px;display:flex;gap:10px}
+
+/* ════ PATIENTS TABLE ════ */
+.pt-table{background:var(--surf);border:1px solid var(--brd);border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh2)}
+.pt-head,.pt-row{display:grid;grid-template-columns:38px 1fr 70px 110px 90px 80px 110px;gap:0;padding:11px 18px;align-items:center}
+.pt-head{background:var(--surf2);border-bottom:1px solid var(--brd)}
+.pt-hc{font-size:.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--txt3)}
+.pt-row{border-bottom:1px solid var(--brd);transition:background .15s}
+.pt-row:last-child{border-bottom:none}
+.pt-row:hover{background:var(--surf2)}
+.pt-av{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:var(--bg)}
+.pt-c{font-size:.8rem;color:var(--txt)}
+.pt-c.dim{color:var(--txt2)}
+.pt-c.mono{font-family:var(--fm);font-size:.68rem;color:var(--txt3)}
+
+/* ════ MODAL ════ */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:999;display:none;align-items:center;justify-content:center;backdrop-filter:blur(7px)}
+.modal-ov.open{display:flex;animation:fadeUp .2s ease}
+.modal{background:var(--surf);border:1px solid var(--brd2);border-radius:20px;padding:26px;max-width:580px;width:92%;max-height:88vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-ttl{font-family:var(--fd);font-size:1.28rem;color:var(--txt)}
+.modal-x{background:var(--surf2);border:1px solid var(--brd);color:var(--txt2);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:.83rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.modal-sec{margin-bottom:14px}
+.modal-sec-ttl{font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--txt3);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--brd)}
+.modal-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.modal-f{background:var(--surf2);border-radius:8px;padding:9px 13px;border:1px solid var(--brd)}
+.modal-fl{font-size:.63rem;color:var(--txt3);font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.modal-fv{font-size:.85rem;color:var(--txt);font-weight:600}
+.modal-acts{display:flex;gap:8px;margin-top:18px}
+
+/* ════ PUBLICATION CARDS ════ */
+.pub-card{background:var(--surf);border:1px solid var(--brd);border-radius:var(--rl);padding:20px;margin-bottom:12px;box-shadow:var(--sh2);transition:all var(--dur) var(--ease)}
+.pub-card:hover{border-color:var(--brd2);box-shadow:var(--sh)}
+.pub-jrnl{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);margin-bottom:6px}
+.pub-ttl{font-family:var(--fd);font-size:1rem;color:var(--txt);margin-bottom:6px;line-height:1.35;cursor:pointer}
+.pub-ttl:hover{color:var(--teal)}
+.pub-auth{font-size:.78rem;color:var(--txt3);font-style:italic;margin-bottom:9px}
+.pub-abs{font-size:.82rem;color:var(--txt2);line-height:1.65;margin-bottom:12px}
+.pub-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.pub-acts{display:flex;gap:7px}
+.pub-btn{padding:5px 12px;border-radius:7px;border:1.5px solid var(--brd);background:var(--surf);font-family:var(--ff);font-size:.72rem;font-weight:700;color:var(--txt2);cursor:pointer;transition:all var(--dur) var(--ease)}
+.pub-btn:hover,.pub-btn.saved{background:var(--teal2);border-color:var(--teal);color:var(--teal)}
+
+/* ════ CASE CARDS ════ */
+.case-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:18px}
+.case-card{background:var(--surf);border:1px solid var(--brd);border-radius:var(--rl);overflow:hidden;cursor:pointer;box-shadow:var(--sh2);transition:all .3s var(--ease)}
+.case-card:hover{transform:translateY(-3px);box-shadow:var(--sh);border-color:var(--brd2)}
+.case-img-wrap{height:130px;background:linear-gradient(135deg,var(--surf2),var(--surf3));display:flex;align-items:center;justify-content:center;font-size:2.8rem;position:relative}
+.case-img-tags{position:absolute;bottom:0;left:0;right:0;padding:7px 10px;background:rgba(0,0,0,.35);display:flex;gap:5px;flex-wrap:wrap}
+.case-body{padding:14px}
+.case-spec{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);margin-bottom:5px}
+.case-ttl{font-size:.88rem;font-weight:700;color:var(--txt);margin-bottom:5px;line-height:1.35}
+.case-excerpt{font-size:.78rem;color:var(--txt2);line-height:1.55;margin-bottom:10px}
+.case-foot{display:flex;align-items:center;justify-content:space-between}
+.case-auth-av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;color:var(--bg)}
+.case-auth-nm{font-size:.72rem;color:var(--txt3);margin-left:6px}
+.case-stats{font-size:.7rem;color:var(--txt3);display:flex;gap:8px}
+
+/* ════ TOAST ════ */
+.toast-stack{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:9px}
+[data-lang="ar"] .toast-stack{right:auto;left:20px}
+.toast{
+  background:var(--surf);border:1px solid var(--brd2);border-radius:12px;
+  padding:13px 16px;display:flex;gap:9px;align-items:flex-start;
+  min-width:270px;max-width:320px;box-shadow:var(--sh);
+  animation:toastIn .3s ease;transition:opacity .3s,transform .3s;
+}
+@keyframes toastIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.toast.out{opacity:0;transform:translateX(20px)}
+[data-lang="ar"] .toast{flex-direction:row-reverse;text-align:right}
+[data-lang="ar"] .toast.out{transform:translateX(-20px)}
+.toast.t-acc{border-color:rgba(45,212,191,.35);background:var(--green2)}
+.toast.t-rej{border-color:rgba(255,77,106,.3);background:var(--red2)}
+.toast.t-info{border-color:var(--tealG)}
+.t-ico{font-size:1rem;flex-shrink:0;margin-top:1px}
+.t-title{font-size:.8rem;font-weight:700;color:var(--txt);margin-bottom:2px}
+.t-body{font-size:.72rem;color:var(--txt2)}
+.t-x{margin-left:auto;background:none;border:none;color:var(--txt3);cursor:pointer;font-size:.78rem;padding:0 2px;align-self:flex-start;flex-shrink:0}
+[data-lang="ar"] .t-x{margin-left:0;margin-right:auto}
+
+.empty-s{text-align:center;padding:44px 20px;color:var(--txt3)}
+.empty-s .ei{font-size:2.6rem;margin-bottom:10px;opacity:.35}
+.empty-s h4{font-size:.9rem;color:var(--txt2);margin-bottom:4px}
+
+/* ════ PROFILE CARDS ════ */
+.profile-header{
+  background:linear-gradient(135deg,var(--surf2),var(--surf3));
+  border-radius:var(--rxl);border:1px solid var(--brd);
+  padding:28px;margin-bottom:22px;
+  display:flex;gap:22px;align-items:center;flex-wrap:wrap;
+}
+.profile-av-wrap{position:relative;flex-shrink:0}
+.profile-av{width:88px;height:88px;border-radius:50%;background:var(--teal2);border:3px solid var(--teal);display:flex;align-items:center;justify-content:center;font-size:2rem;overflow:hidden}
+.profile-av img{width:100%;height:100%;object-fit:cover;display:none}
+.profile-av-edit{
+  position:absolute;bottom:0;right:0;
+  width:26px;height:26px;border-radius:50%;background:var(--teal);
+  display:flex;align-items:center;justify-content:center;font-size:.7rem;cursor:pointer;
+  border:2px solid var(--surf2);
+}
+.profile-meta h2{font-family:var(--fd);font-size:1.5rem;color:var(--txt);margin-bottom:4px}
+.profile-meta p{font-size:.84rem;color:var(--txt2)}
+.profile-badges{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+
+/* ════ RESPONSIVE ════ */
+@media(max-width:900px){
+  .pt-head,.pt-row{grid-template-columns:28px 1fr 60px 80px}
+  .pt-hc:nth-child(n+5),.pt-c:nth-child(n+5){display:none}
+  .modal-row{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .case-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .portals{grid-template-columns:1fr 1fr}
+  .form-grid{grid-template-columns:1fr}
+  .case-grid{grid-template-columns:1fr}
+  .upload-grid{grid-template-columns:1fr 1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .two-col{grid-template-columns:1fr!important}
+  .top-nav .nav-controls .ctrl-btn span{display:none}
+  .tab-btn span:not(.tab-ico){display:none}
+  .tab-btn{padding:8px 10px}
+  .hero h1{font-size:1.9rem}
+  .hero{padding:40px 5% 30px}
+}
+@media(max-width:420px){
+  .portals{grid-template-columns:1fr}
+}
+.two-col{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
+@media(max-width:1100px){.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ PORTAL SCREEN ════════════════════ -->
+<div id="portal-screen">
+  <nav class="top-nav">
+    <div class="logo-wrap" onclick="goHome()">
+      <div class="logo-sq"><svg viewBox="0 0 24 24"><path d="M12 2C9 2 7 4 7 6c0 1.5.8 2.8 2 3.5V12c0 3 1.5 6 3 6s3-3 3-6V9.5C16.2 8.8 17 7.5 17 6c0-2-2-4-5-4z"/></svg></div>
+      <span class="logo-nm fd-txt">Denta<span>day</span></span>
+    </div>
+    <div class="nav-controls">
+      <!-- Lang toggle -->
+      <button class="ctrl-btn" onclick="toggleLang()" id="lang-btn">
+        <span class="lang-flag">🌐</span>
+        <span id="lang-label">العربية</span>
+      </button>
+      <!-- Theme toggle -->
+      <button class="ctrl-btn" onclick="toggleTheme()" id="theme-btn">
+        <div class="track"><div class="thumb"></div></div>
+        <span id="theme-label">🌙</span>
+      </button>
+      <!-- Hamburger -->
+      <button class="ham-btn" id="ham-btn" onclick="toggleMobNav()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="mob-nav-menu" id="mob-nav">
+    <button class="ctrl-btn" onclick="toggleLang()">🌐 <span id="lang-label-m">العربية</span></button>
+    <button class="ctrl-btn" onclick="toggleTheme()"><span id="theme-label-m">🌙 Mode sombre</span></button>
+  </div>
+
+  <div class="hero">
+    <div class="hero-badge" data-fr="🦷 Plateforme médicale dentaire" data-ar="🦷 المنصة الطبية لطب الأسنان">🦷 Plateforme médicale dentaire</div>
+    <h1 class="fd-txt"><span data-fr="La santé dentaire," data-ar="صحة الأسنان،">La santé dentaire,</span><br><em><span data-fr="accessible à tous" data-ar="متاحة للجميع">accessible à tous</span></em></h1>
+    <p data-fr="Dentaday réunit patients, étudiants et professionnels de santé dentaire sur une seule plateforme médicale de référence." data-ar="دنتاداي تجمع المرضى والطلاب ومتخصصي طب الأسنان على منصة طبية مرجعية واحدة.">Dentaday réunit patients, étudiants et professionnels de santé dentaire sur une seule plateforme médicale de référence.</p>
+  </div>
+
+  <div class="portals">
+    <div class="portal-card" onclick="enterPortal('patient')">
+      <div class="portal-icon">🦷</div>
+      <h3 data-fr="Espace Patients" data-ar="فضاء المرضى">Espace Patients</h3>
+      <p data-fr="Brossage, conseils quotidiens, téléconsultation et gestion de votre profil santé." data-ar="تنظيف الأسنان، النصائح اليومية، الاستشارة عن بُعد وإدارة ملفك الصحي.">Brossage, conseils quotidiens, téléconsultation et gestion de votre profil santé.</p>
+      <button class="portal-enter" data-fr="Accéder →" data-ar="الدخول ←">Accéder →</button>
+    </div>
+    <div class="portal-card" onclick="enterPortal('medecin')">
+      <div class="portal-icon">🩺</div>
+      <h3 data-fr="Espace Médecin" data-ar="فضاء الطبيب">Espace Médecin</h3>
+      <p data-fr="Dashboard clinique, gestion des demandes, profil praticien et collection patients." data-ar="لوحة التحكم السريرية، إدارة الطلبات، ملف الطبيب وقاعدة بيانات المرضى.">Dashboard clinique, gestion des demandes, profil praticien et collection patients.</p>
+      <button class="portal-enter" data-fr="Accéder →" data-ar="الدخول ←">Accéder →</button>
+    </div>
+    <div class="portal-card" onclick="enterPortal('etudiant')">
+      <div class="portal-icon">📚</div>
+      <h3 data-fr="Espace Étudiants" data-ar="فضاء الطلاب">Espace Étudiants</h3>
+      <p data-fr="Cas cliniques, QCM, atlas anatomique et ressources pédagogiques dentaires." data-ar="الحالات السريرية، الأسئلة متعددة الخيارات، أطلس التشريح والموارد التعليمية.">Cas cliniques, QCM, atlas anatomique et ressources pédagogiques dentaires.</p>
+      <button class="portal-enter" data-fr="Accéder →" data-ar="الدخول ←">Accéder →</button>
+    </div>
+    <div class="portal-card" onclick="enterPortal('professionnel')">
+      <div class="portal-icon">🔬</div>
+      <h3 data-fr="Espace Professionnels" data-ar="فضاء المختصين">Espace Professionnels</h3>
+      <p data-fr="Forum clinique, bibliographie scientifique et partage de cas entre confrères." data-ar="المنتدى السريري، المراجع العلمية وتبادل الحالات بين الزملاء.">Forum clinique, bibliographie scientifique et partage de cas entre confrères.</p>
+      <button class="portal-enter" data-fr="Accéder →" data-ar="الدخول ←">Accéder →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ APP SCREEN ════════════════════ -->
+<div id="app-screen">
+  <nav class="app-nav">
+    <div class="logo-wrap" onclick="goHome()" style="flex-shrink:0">
+      <div class="logo-sq"><svg viewBox="0 0 24 24"><path d="M12 2C9 2 7 4 7 6c0 1.5.8 2.8 2 3.5V12c0 3 1.5 6 3 6s3-3 3-6V9.5C16.2 8.8 17 7.5 17 6c0-2-2-4-5-4z"/></svg></div>
+      <span class="logo-nm fd-txt" style="font-size:1.1rem">Denta<span>day</span></span>
+    </div>
+    <div class="tab-nav" id="tab-nav"></div>
+    <div style="display:flex;align-items:center;gap:7px;flex-shrink:0">
+      <span class="portal-badge" id="portal-badge"></span>
+      <button class="ctrl-btn" onclick="toggleLang()" style="padding:5px 10px"><span class="lang-flag">🌐</span></button>
+      <button class="ctrl-btn" onclick="toggleTheme()" style="padding:5px 10px">
+        <div class="track" style="width:30px;height:16px"><div class="thumb" style="width:10px;height:10px"></div></div>
+      </button>
+    </div>
+  </nav>
+  <div class="app-content" id="app-content"></div>
+</div>
+
+<div class="modal-ov" id="modal-ov" onclick="closeModal(event)">
+  <div class="modal"><div class="modal-hdr"><div class="modal-ttl fd-txt" id="m-ttl">Détail</div><button class="modal-x" onclick="closeModal()">✕</button></div><div id="m-body"></div></div>
+</div>
+<div class="toast-stack" id="ts"></div>
+
+<!-- ════════════════════ JAVASCRIPT ════════════════════ -->
+<script>
+// ══════ STATE ══════
+let THEME = 'dark', LANG = 'fr', PORTAL = null;
+const COLORS = ['#0D7377','#059669','#C8952A','#6D28D9','#DC2626','#2563EB','#DB2777','#0891B2'];
+
+// ══════ i18n ══════
+const T = {
+  fr: {
+    // Portal
+    back:'← Retour',
+    // Patient tabs
+    pt_brush:'🪥 Brossage',pt_conseils:'💡 Conseils',pt_tele:'📱 Téléconsultation',pt_profil:'👤 Mon Profil',
+    // Médecin tabs
+    md_demandes:'🔔 Demandes',md_patients:'👥 Patients',md_profil:'🩺 Mon Profil',md_forum:'💬 Forum',md_biblio:'📚 Biblio',
+    // Étudiant tabs
+    et_cas:'🔬 Cas Cliniques',et_qcm:'📝 QCM',
+    // Pro tabs
+    pr_forum:'💬 Forum',pr_biblio:'📚 Bibliographie',pr_cas:'🔬 Cas Cliniques',
+    // Misc
+    pending:'En attente',accepted:'Acceptée',rejected:'Rejetée',total:'Total',
+    accept_btn:'✅ Accepter',reject_btn:'❌ Refuser',
+    detail_btn:'🔍 Détails',
+    save:'💾 Enregistrer',
+    symptoms:'Symptômes / Motif',
+    urgent:'🔴 URGENT',normal:'🟡 Normal',low:'🟢 Non urgent',
+    live:'EN DIRECT',
+    brushing_title:'Techniques de brossage',
+    timer_title:'Minuteur 2 min',
+    alarms_title:'🔔 Alarmes',
+    daily_tip:'💡 Conseil du jour',
+    tele_title:'Téléconsultation',
+    upload_face:'Photo de face',upload_profile:'Photo profil',upload_buccal:'Cavité buccale',
+    upload_xray:'Radiographie panoramique',upload_retro:'Rétro-alvéolaire',upload_other:'Autre document',
+    send_consult:'📤 Envoyer la consultation',
+    consult_history:'Mes consultations',
+    profil_title:'Mon Profil',
+    photo_lbl:'Photo de profil',
+    // Doctor profile fields
+    dr_fname:'Prénom',dr_lname:'Nom',dr_spec:'Spécialité',dr_phone:'Téléphone',dr_email:'Email',
+    dr_city:'Ville',dr_address:'Adresse cabinet',dr_experience:'Années d\'expérience',
+    dr_languages:'Langues parlées',dr_bio:'Biographie / Présentation',
+    dr_diploma:'Diplôme principal',dr_university:'Université',dr_grad_year:'Année d\'obtention',
+    dr_RPPS:'N° RPPS / Ordre',dr_tariff:'Tarif consultation (DA)',dr_online:'Consultations en ligne',
+    dr_schedule:'Horaires d\'ouverture',
+    // Patient profile fields
+    pt_fname:'Prénom',pt_lname:'Nom',pt_dob:'Date de naissance',pt_gender:'Sexe',
+    pt_phone:'Téléphone',pt_email:'Email',pt_address:'Adresse',pt_city:'Ville',
+    pt_weight:'Poids (kg)',pt_height:'Taille (cm)',pt_bloodtype:'Groupe sanguin',
+    pt_doctor:'Médecin traitant',
+    pt_allergies:'Allergies médicamenteuses',pt_chronic:'Maladies chroniques',
+    pt_medications:'Médicaments en cours',pt_dental_history:'Antécédents dentaires',
+    pt_emergency_name:'Contact urgence — Nom',pt_emergency_phone:'Contact urgence — Tél',
+    // Forum
+    compose_placeholder:'Partagez une question clinique, un cas ou une observation...',post_btn:'Publier →',
+    replies:'réponses',reply_placeholder:'Votre réponse...',reply_btn:'Répondre',
+    save_post:'🔖 Sauvegarder',like:'♥',
+    // Cases
+    share_case:'📤 Partager un cas clinique',submit_case:'Publier le cas →',
+    upload_files:'Déposer les fichiers cliniques',
+  },
+  ar: {
+    back:'العودة ←',
+    pt_brush:'🪥 تنظيف الأسنان',pt_conseils:'💡 نصائح',pt_tele:'📱 استشارة عن بُعد',pt_profil:'👤 ملفي',
+    md_demandes:'🔔 الطلبات',md_patients:'👥 المرضى',md_profil:'🩺 ملف الطبيب',md_forum:'💬 المنتدى',md_biblio:'📚 المراجع',
+    et_cas:'🔬 الحالات السريرية',et_qcm:'📝 أسئلة MCQ',
+    pr_forum:'💬 المنتدى',pr_biblio:'📚 المراجع العلمية',pr_cas:'🔬 الحالات السريرية',
+    pending:'قيد الانتظار',accepted:'مقبول',rejected:'مرفوض',total:'المجموع',
+    accept_btn:'✅ قبول',reject_btn:'❌ رفض',detail_btn:'🔍 التفاصيل',save:'💾 حفظ',
+    symptoms:'الأعراض / السبب',
+    urgent:'🔴 عاجل',normal:'🟡 عادي',low:'🟢 غير عاجل',
+    live:'مباشر',
+    brushing_title:'تقنيات تنظيف الأسنان',timer_title:'المؤقت 2 دقيقة',alarms_title:'🔔 المنبّهات',
+    daily_tip:'💡 نصيحة اليوم',tele_title:'الاستشارة عن بُعد',
+    upload_face:'صورة الوجه',upload_profile:'صورة الجانب',upload_buccal:'تجويف الفم',
+    upload_xray:'أشعة بانورامية',upload_retro:'أشعة موضعية',upload_other:'وثيقة أخرى',
+    send_consult:'📤 إرسال الاستشارة',consult_history:'استشاراتي',
+    profil_title:'ملفي الشخصي',photo_lbl:'صورة الملف الشخصي',
+    dr_fname:'الاسم الأول',dr_lname:'اللقب',dr_spec:'التخصص',dr_phone:'الهاتف',dr_email:'البريد الإلكتروني',
+    dr_city:'المدينة',dr_address:'عنوان العيادة',dr_experience:'سنوات الخبرة',
+    dr_languages:'اللغات المتحدث بها',dr_bio:'السيرة الذاتية / التقديم',
+    dr_diploma:'الشهادة الرئيسية',dr_university:'الجامعة',dr_grad_year:'سنة التخرج',
+    dr_RPPS:'رقم الترخيص',dr_tariff:'أتعاب الاستشارة (دج)',dr_online:'استشارات عبر الإنترنت',
+    dr_schedule:'أوقات الدوام',
+    pt_fname:'الاسم الأول',pt_lname:'اللقب',pt_dob:'تاريخ الميلاد',pt_gender:'الجنس',
+    pt_phone:'الهاتف',pt_email:'البريد الإلكتروني',pt_address:'العنوان',pt_city:'المدينة',
+    pt_weight:'الوزن (كغ)',pt_height:'الطول (سم)',pt_bloodtype:'فصيلة الدم',
+    pt_doctor:'الطبيب المعالج',
+    pt_allergies:'الحساسية الدوائية',pt_chronic:'الأمراض المزمنة',
+    pt_medications:'الأدوية الحالية',pt_dental_history:'التاريخ الطبي السني',
+    pt_emergency_name:'جهة الاتصال للطوارئ — الاسم',pt_emergency_phone:'جهة الاتصال للطوارئ — الهاتف',
+    compose_placeholder:'شارك سؤالاً سريرياً أو حالة أو ملاحظة...',post_btn:'نشر ←',
+    replies:'ردود',reply_placeholder:'ردّك هنا...',reply_btn:'الرد',
+    save_post:'🔖 حفظ',like:'♥',
+    share_case:'📤 مشاركة حالة سريرية',submit_case:'نشر الحالة ←',
+    upload_files:'إسقاط الملفات السريرية',
+  }
+};
+function t(k){return(T[LANG]&&T[LANG][k])||T.fr[k]||k}
+function ini(n){return (n||'').trim().split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+function urgBadge(u){
+  const map={urgent:{c:'ub-u',fr:'🔴 URGENT',ar:'🔴 عاجل'},normal:{c:'ub-n',fr:'🟡 Normal',ar:'🟡 عادي'},low:{c:'ub-l',fr:'🟢 Non urgent',ar:'🟢 غير عاجل'}};
+  const m=map[u]||map.low;
+  return `<span class="urg-bdg ${m.c}">${LANG==='ar'?m.ar:m.fr}</span>`;
+}
+function urgSmall(u){
+  if(u==='urgent')return`<span style="color:var(--red);font-size:.73rem;font-weight:700">${t('urgent')}</span>`;
+  if(u==='normal')return`<span style="color:var(--gold);font-size:.73rem;font-weight:700">${t('normal')}</span>`;
+  return`<span style="color:var(--teal);font-size:.73rem;font-weight:700">${t('low')}</span>`;
+}
+
+// ══════ DATA ══════
+let DB = {
+  requests:[
+    {id:'REQ-001',nom_fr:'Ahmed Mekki',nom_ar:'أحمد مكي',age:34,tel:'0555 12 34 56',symp_fr:'Douleur aiguë mâchoire gauche, craquements, limitation ouverture buccale',symp_ar:'ألم حاد في الفك الأيسر، طقطقة، تقييد في الفتح الفموي',urgence:'urgent',status:'pending',zone_fr:'ATM',zone_ar:'مفصل الفك',files:['🧑','🩻','😬'],created:'03/05 08:14',color:'#DC2626'},
+    {id:'REQ-002',nom_fr:'Fatima Zohra Aït',nom_ar:'فاطمة الزهراء آيت',age:27,tel:'0661 98 76 54',symp_fr:'Gencives qui saignent depuis 3 semaines, mauvaise haleine, mobilité dent 32',symp_ar:'نزيف اللثة منذ ٣ أسابيع، رائحة الفم، تحرك السن ٣٢',urgence:'normal',status:'pending',zone_fr:'Parodontologie',zone_ar:'أمراض اللثة',files:['🧑','👤','😬'],created:'03/05 09:31',color:'#0D7377'},
+    {id:'REQ-003',nom_fr:'Youcef Hadj Saïd',nom_ar:'يوسف حاج سعيد',age:19,tel:'0770 45 67 89',symp_fr:'Avis orthodontique — encombrement sévère, Classe II',symp_ar:'رأي تقويمي — ازدحام شديد، صنف ثاني',urgence:'low',status:'pending',zone_fr:'Orthodontie',zone_ar:'تقويم الأسنان',files:['🧑','👤','🩻'],created:'03/05 10:02',color:'#6D28D9'},
+    {id:'REQ-004',nom_fr:'Nadia Bensaid',nom_ar:'نادية بن سعيد',age:42,tel:'0550 33 21 09',symp_fr:'Sensibilité thermique dent 16, douleur pulsatile nocturne',symp_ar:'حساسية حرارية سن ١٦، ألم نابض ليلي',urgence:'urgent',status:'accepted',zone_fr:'Endodontie',zone_ar:'علاج العصب',files:['🔬','😬'],created:'02/05 14:22',processed:'02/05 15:05',color:'#059669'},
+    {id:'REQ-005',nom_fr:'Karim Berrabah',nom_ar:'كريم بربارة',age:55,tel:'0666 11 22 33',symp_fr:'Contrôle implant 6 mois — ostéo-intégration',symp_ar:'متابعة زرعة ٦ أشهر — تكامل العظم',urgence:'low',status:'accepted',zone_fr:'Implantologie',zone_ar:'زراعة الأسنان',files:['🩻','📎'],created:'01/05 11:10',processed:'01/05 13:40',color:'#2563EB'},
+    {id:'REQ-006',nom_fr:'Siham Ouali',nom_ar:'سهام والي',age:31,tel:'0770 99 88 77',symp_fr:'Documents incomplets, photos floues, aucune radiographie',symp_ar:'وثائق ناقصة، صور غير واضحة، لا أشعة',urgence:'low',status:'rejected',zone_fr:'Autre',zone_ar:'أخرى',files:[],created:'30/04 09:00',processed:'30/04 09:45',color:'#8B949E'},
+  ],
+  patients:[]
+};
+DB.requests.filter(r=>r.status==='accepted').forEach(r=>DB.patients.push(mkPat(r)));
+function mkPat(r){return{pid:'PAT-'+r.id.split('-')[1],rid:r.id,nom_fr:r.nom_fr,nom_ar:r.nom_ar,age:r.age,tel:r.tel,zone_fr:r.zone_fr,zone_ar:r.zone_ar,urg:r.urgence,added:r.processed||new Date().toLocaleString(),color:r.color}}
+
+// ══════ THEME & LANG ══════
+function toggleTheme(){
+  THEME=THEME==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',THEME);
+  const lbl=THEME==='dark'?'🌙':'☀️';
+  document.getElementById('theme-label').textContent=lbl;
+  document.getElementById('theme-label-m').textContent=THEME==='dark'?'🌙 Mode sombre':'☀️ Mode clair';
+}
+function toggleLang(){
+  LANG=LANG==='fr'?'ar':'fr';
+  const html=document.documentElement;
+  html.setAttribute('data-lang',LANG);
+  html.setAttribute('lang',LANG);
+  html.setAttribute('dir',LANG==='ar'?'rtl':'ltr');
+  // Update static i18n
+  document.querySelectorAll('[data-fr]').forEach(el=>{
+    el.textContent=el.getAttribute('data-'+LANG)||el.getAttribute('data-fr');
+  });
+  document.getElementById('lang-label').textContent=LANG==='fr'?'العربية':'Français';
+  document.getElementById('lang-label-m').textContent=LANG==='fr'?'العربية':'Français';
+  // Refresh portal if open
+  if(PORTAL)enterPortal(PORTAL);
+}
+function toggleMobNav(){document.getElementById('portal-screen').classList.toggle('mob-nav-open')}
+
+// ══════ NAVIGATION ══════
+function goHome(){
+  document.getElementById('portal-screen').style.display='flex';
+  document.getElementById('app-screen').classList.remove('active');
+  PORTAL=null;
+  clearInterval(timerInterval);
+}
+function enterPortal(portal){
+  PORTAL=portal;
+  document.getElementById('portal-screen').style.display='none';
+  document.getElementById('app-screen').classList.add('active');
+  const badges={patient:LANG==='fr'?'🦷 Patients':'🦷 المرضى',medecin:LANG==='fr'?'🩺 Médecin':'🩺 الطبيب',etudiant:LANG==='fr'?'📚 Étudiants':'📚 الطلاب',professionnel:LANG==='fr'?'🔬 Professionnels':'🔬 المختصون'};
+  document.getElementById('portal-badge').textContent=badges[portal]||'';
+  buildPortal(portal);
+}
+function buildPortal(p){
+  const nav=document.getElementById('tab-nav');
+  const content=document.getElementById('app-content');
+  const tabs={
+    patient:[[t('pt_brush'),'brush'],[t('pt_conseils'),'conseils'],[t('pt_tele'),'tele'],[t('pt_profil'),'profil_patient']],
+    medecin:[[t('md_demandes'),'demandes'],[t('md_patients'),'patients'],[t('md_profil'),'profil_medecin'],[t('md_forum'),'forum'],[t('md_biblio'),'biblio']],
+    etudiant:[[t('et_cas'),'cas'],[t('et_qcm'),'qcm']],
+    professionnel:[[t('pr_forum'),'forum'],[t('pr_biblio'),'biblio'],[t('pr_cas'),'cas']],
+  };
+  const tbs=tabs[p]||[];
+  nav.innerHTML=tbs.map(([lbl,id],i)=>`<button class="tab-btn${i===0?' active':''}" onclick="showTab('${id}',this)">${lbl}</button>`).join('');
+  content.innerHTML=tbs.map(([lbl,id],i)=>`<div class="page${i===0?' active':''}" id="page-${id}"><div style="padding:10px 0;color:var(--txt3);font-size:.8rem">Chargement…</div></div>`).join('');
+  tbs.forEach(([,id],i)=>{buildPage(id,p,i===0)});
+}
+function showTab(id,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('page-'+id).classList.add('active');
+}
+function buildPage(id,portal,isFirst){
+  const el=document.getElementById('page-'+id);
+  if(!el)return;
+  const builders={
+    brush:buildBrush,conseils:buildConseils,tele:buildTele,
+    profil_patient:buildProfilPatient,profil_medecin:buildProfilMedecin,
+    demandes:buildDemandes,patients:buildPatients,
+    forum:buildForum,biblio:buildBiblio,cas:buildCas,qcm:buildQCM,
+  };
+  if(builders[id])builders[id](el);
+}
+
+// ══════ BUILD PAGES ══════
+
+// ── BRUSH ──
+const TECHNIQUES={
+  bass:{fr:{name:'Méthode de Bass',ind:'Standard adulte — OMS',desc:'Poils à 45° vers le sillon gingivo-dentaire, vibrations sulculaires douces.',steps:['Poils à 45° vers le sillon gingival','10-15 vibrations sans déplacer la brosse','Sweep vers les surfaces occlusales','Progresser dent par dent']},ar:{name:'طريقة باس',ind:'معيار البالغين — OMS',desc:'الشعيرات بزاوية 45° نحو التلم اللثوي، اهتزازات ناعمة.',steps:['الشعيرات بزاوية 45° نحو التلم اللثوي','10-15 اهتزازة دون تحريك الفرشاة','حركة كاسحة نحو أسطح الإطباق','التقدم سناً بسن']}},
+  fones:{fr:{name:'Méthode de Fones',ind:'Enfants et débutants',desc:'Mouvements circulaires amples, dents en occlusion, facile à apprendre.',steps:['Fermer la bouche légèrement','Brosse perpendiculaire (90°)','Grands cercles sur les deux mâchoires','Brosser séparément les faces palatines']},ar:{name:'طريقة فونز',ind:'الأطفال والمبتدئون',desc:'حركات دائرية واسعة، الأسنان متلاقية، سهلة التعلم.',steps:['إغلاق الفم قليلاً','الفرشاة عمودية (90°)','دوائر كبيرة على الفكين معاً','تنظيف الأسطح الحنكية منفصلاً']}},
+  stillman:{fr:{name:'Méthode de Stillman',ind:'Récessions gingivales',desc:'Poils sur la gencive à 45°, vibrations douces pour masser sans traumatiser.',steps:['Poils sur la gencive, moitié sur la dent','Pressions vibratoires légères','Ne pas appuyer fort','Idéal avec poils extra-souples']},ar:{name:'طريقة ستيلمان',ind:'انحسار اللثة',desc:'الشعيرات على اللثة بزاوية 45°، اهتزازات ناعمة للتدليك دون إيذاء.',steps:['الشعيرات على اللثة، نصفها على السن','ضغط اهتزازي خفيف','عدم الضغط بقوة','مثالي مع شعيرات رفيعة جداً']}},
+};
+let timerInterval=null,timerLeft=120,timerRunning=false,currentZone=0,brushedSessions=[];
+const ZONES_FR=['↗ Ext.Sup','↖ Int.Sup','⟺ Occ.Sup','↙ Ext.Inf','↘ Int.Inf','⟺ Occ.Inf'];
+const ZONES_AR=['↗ خارج علوي','↖ داخل علوي','⟺ إطباق علوي','↙ خارج سفلي','↘ داخل سفلي','⟺ إطباق سفلي'];
+const ZONES=()=>LANG==='ar'?ZONES_AR:ZONES_FR;
+function buildBrush(el){
+  el.innerHTML=`
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px" class="two-col-force">
+    <div class="card">
+      <div class="card-hdr"><div class="card-ttl">🪥 ${t('brushing_title')}</div><span class="badge b-teal">${LANG==='fr'?'5 méthodes':'٥ طرق'}</span></div>
+      <div class="tech-tabs" id="tech-tabs">
+        ${Object.keys(TECHNIQUES).map((k,i)=>`<button class="tech-btn${i===0?' active':''}" onclick="selectTech('${k}',this)">${TECHNIQUES[k][LANG]?.name||TECHNIQUES[k].fr.name}</button>`).join('')}
+      </div>
+      <div class="tech-display" id="tech-display"></div>
+      <div style="background:var(--surf2);border-radius:var(--r);padding:14px;text-align:center;border:1px solid var(--brd)">
+        <svg viewBox="0 0 300 110" width="100%" style="max-width:300px">
+          <rect x="105" y="22" width="38" height="52" rx="8" fill="var(--teal2)" stroke="var(--teal)" stroke-width="1.5"/>
+          <rect x="150" y="27" width="38" height="47" rx="8" fill="var(--teal2)" stroke="var(--teal)" stroke-width="1.5"/>
+          <path d="M95 52 Q190 62 200 52" fill="none" stroke="#F9A8A8" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="18" y="37" width="68" height="12" rx="6" fill="var(--teal)"/>
+          <rect x="84" y="30" width="18" height="22" rx="4" fill="var(--blue)"/>
+          <line x1="89" y1="30" x2="89" y2="20" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="95" y1="30" x2="95" y2="20" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="101" y1="30" x2="101" y2="20" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M84 52 A16 16 0 0 1 100 36" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <text x="66" y="70" fill="var(--gold)" font-size="9" font-family="Outfit">45°</text>
+          <path d="M112 42 Q155 30 188 42" fill="none" stroke="var(--green)" stroke-width="1.8" marker-end="url(#arr2)"/>
+          <defs><marker id="arr2" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="var(--green)"/></marker></defs>
+          <text id="tech-svg-lbl" x="150" y="97" fill="var(--txt2)" font-size="9" font-family="Outfit" text-anchor="middle">Bass — 45° sulculaire</text>
+        </svg>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><div class="card-ttl">⏱ ${t('timer_title')}</div><span class="badge b-green" id="sess-badge">${LANG==='fr'?'Matin':'صباح'}</span></div>
+      <div class="timer-wrap">
+        <div class="timer-phase" id="timer-phase">${ZONES()[0]}</div>
+        <div class="timer-ring">
+          <svg viewBox="0 0 190 190"><circle class="tr-bg" cx="95" cy="95" r="85"/><circle class="tr-prog" cx="95" cy="95" r="85" id="tr-prog"/></svg>
+          <div class="timer-inner"><div class="timer-disp" id="t-disp">2:00</div><div class="timer-stat" id="t-stat">${LANG==='fr'?'Prêt':'جاهز'}</div></div>
+        </div>
+        <div class="timer-btns">
+          <button class="tbtn tbtn-start" id="tbtn-start" onclick="toggleTimer()">${LANG==='fr'?'▶ Démarrer':'▶ ابدأ'}</button>
+          <button class="tbtn tbtn-reset" onclick="resetTimer()">${LANG==='fr'?'↺ Reset':'↺ إعادة'}</button>
+        </div>
+        <div class="zones" id="zone-display">${ZONES().map((z,i)=>`<span class="zone" id="zone-${i}">${z}</span>`).join('')}</div>
+        <div class="brush-sessions">
+          <div class="bs-item" id="bs-matin">${LANG==='fr'?'🌅 Matin':'🌅 صباح'}</div>
+          <div class="bs-item" id="bs-midi">${LANG==='fr'?'☀️ Midi':'☀️ ظهر'}</div>
+          <div class="bs-item" id="bs-soir">${LANG==='fr'?'🌙 Soir':'🌙 مساء'}</div>
+        </div>
+      </div>
+      <div style="margin-top:18px;border-top:1px solid var(--brd);padding-top:16px">
+        <div class="card-ttl" style="margin-bottom:12px">${t('alarms_title')}</div>
+        <div class="alarm-list" id="alarm-list">
+          <div class="alarm-item"><div><div class="alarm-time">07:30</div><div class="alarm-lbl">${LANG==='fr'?'🌅 Brossage matin':'🌅 تنظيف الصباح'}</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="alarm-item"><div><div class="alarm-time">13:00</div><div class="alarm-lbl">${LANG==='fr'?'☀️ Après déjeuner':'☀️ بعد الغداء'}</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="alarm-item"><div><div class="alarm-time">22:00</div><div class="alarm-lbl">${LANG==='fr'?'🌙 Brossage soir':'🌙 تنظيف المساء'}</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+        </div>
+        <div class="alarm-add">
+          <input type="time" id="new-alarm-t">
+          <input type="text" id="new-alarm-l" placeholder="${LANG==='fr'?'Libellé...':'التسمية...'}">
+          <button onclick="addAlarm()">+</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  selectTech('bass',document.querySelector('.tech-btn.active'));
+  updateTimerDisplay();
+}
+function selectTech(k,btn){
+  document.querySelectorAll('.tech-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  const d=document.getElementById('tech-display'); if(!d)return;
+  const tc=TECHNIQUES[k]?.[LANG]||TECHNIQUES[k]?.fr||TECHNIQUES.bass.fr;
+  d.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><h4>${tc.name}</h4><span class="badge b-teal">${tc.ind}</span></div><p>${tc.desc}</p><ul class="tech-steps">${tc.steps.map((s,i)=>`<li><div class="sn">${i+1}</div><span>${s}</span></li>`).join('')}</ul>`;
+  const lbl=document.getElementById('tech-svg-lbl');if(lbl)lbl.textContent=tc.name;
+}
+function updateTimerDisplay(){
+  const m=Math.floor(timerLeft/60),s=timerLeft%60;
+  const disp=document.getElementById('t-disp');if(disp)disp.textContent=m+':'+(s<10?'0':'')+s;
+  const prog=document.getElementById('tr-prog');
+  if(prog){const off=535-(535*(120-timerLeft)/120);prog.style.strokeDashoffset=off;}
+  currentZone=Math.min(5,Math.floor((120-timerLeft)/20));
+  const ph=document.getElementById('timer-phase');if(ph)ph.textContent=ZONES()[currentZone]||'';
+  for(let i=0;i<6;i++){const z=document.getElementById('zone-'+i);if(z){z.className='zone';if(i<currentZone)z.classList.add('done');else if(i===currentZone&&timerRunning)z.classList.add('current');}}
+}
+function toggleTimer(){
+  if(timerRunning){clearInterval(timerInterval);timerRunning=false;const b=document.getElementById('tbtn-start');if(b){b.textContent=LANG==='fr'?'▶ Reprendre':'▶ استئناف';b.classList.remove('running');}const s=document.getElementById('t-stat');if(s)s.textContent=LANG==='fr'?'En pause':'متوقف';}
+  else{timerRunning=true;const b=document.getElementById('tbtn-start');if(b){b.textContent=LANG==='fr'?'⏸ Pause':'⏸ إيقاف';b.classList.add('running');}const s=document.getElementById('t-stat');if(s)s.textContent=LANG==='fr'?'En cours…':'جارٍ…';timerInterval=setInterval(()=>{timerLeft--;updateTimerDisplay();if(timerLeft<=0){clearInterval(timerInterval);timerRunning=false;const b=document.getElementById('tbtn-start');if(b){b.textContent=LANG==='fr'?'▶ Démarrer':'▶ ابدأ';b.classList.remove('running');}const s=document.getElementById('t-stat');if(s)s.textContent=LANG==='fr'?'✓ Terminé!':'✓ انتهى!';markSession();toast('✅',LANG==='fr'?'Brossage terminé!':'انتهى التنظيف!',LANG==='fr'?'Bravo! 2 minutes complètes.':'أحسنت! دقيقتان كاملتان.','acc');}},1000);}
+}
+function resetTimer(){clearInterval(timerInterval);timerRunning=false;timerLeft=120;const b=document.getElementById('tbtn-start');if(b){b.textContent=LANG==='fr'?'▶ Démarrer':'▶ ابدأ';b.classList.remove('running');}const s=document.getElementById('t-stat');if(s)s.textContent=LANG==='fr'?'Prêt':'جاهز';updateTimerDisplay();}
+function markSession(){const h=new Date().getHours();const sess=h<12?'matin':h<18?'midi':'soir';const el=document.getElementById('bs-'+sess);if(el)el.classList.add('done');}
+function addAlarm(){const ti=document.getElementById('new-alarm-t'),li=document.getElementById('new-alarm-l');if(!ti||!ti.value)return;const list=document.getElementById('alarm-list');if(!list)return;const d=document.createElement('div');d.className='alarm-item';d.innerHTML=`<div><div class="alarm-time">${ti.value}</div><div class="alarm-lbl">⏰ ${li.value||'Rappel'}</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button>`;list.appendChild(d);ti.value='';li.value='';toast('🔔',LANG==='fr'?'Alarme ajoutée':'تمت إضافة المنبه',ti.value||'','info');}
+
+// ── CONSEILS ──
+function buildConseils(el){
+  const tips=[
+    {ico:'💧',tag:LANG==='fr'?'Hygiène':'النظافة',ttl:LANG==='fr'?'Hydratation et santé des gencives':'الترطيب وصحة اللثة',body:LANG==='fr'?'Boire 1,5L d\'eau/jour stimule la production salivaire, première défense contre les caries.':'شرب 1.5 لتر ماء يومياً يحفّز إنتاج اللعاب، الدفاع الأول ضد التسوس.',src:'Dr. Cherif, Parodontiste'},
+    {ico:'🦷',tag:LANG==='fr'?'Technique':'التقنية',ttl:LANG==='fr'?'Fil dentaire : l\'erreur que tout le monde fait':'خيط الأسنان: الخطأ الشائع',body:LANG==='fr'?'Le fil doit former un C autour de chaque dent et descendre sous la gencive.':'يجب أن يشكّل الخيط حرف C حول كل سن وينزل تحت اللثة.',src:'Dr. Rahmani'},
+    {ico:'⚠️',tag:LANG==='fr'?'Prévention':'الوقاية',ttl:LANG==='fr'?'Grignotages sucrés : la fréquence est clé':'السكريات: التكرار هو المشكلة',body:LANG==='fr'?'Grignoter toutes les 20 min ne laisse pas à la salive le temps de reminéraliser l\'émail.':'تناول الطعام كل 20 دقيقة لا يمنح اللعاب وقتاً لإعادة تمعدن المينا.',src:'Dr. Boudiaf'},
+    {ico:'🧬',tag:LANG==='fr'?'Science':'العلم',ttl:LANG==='fr'?'Attendre 30 min avant de brosser après un repas acide':'انتظر 30 دقيقة قبل التنظيف بعد الوجبات الحمضية',body:LANG==='fr'?'Après un repas acide, l\'émail se ramollit. Brosser immédiatement l\'érode davantage.':'بعد الوجبات الحمضية، تلين المينا. التنظيف الفوري يضرّها أكثر.',src:'Dr. Belaid'},
+    {ico:'🚨',tag:LANG==='fr'?'Urgence':'طوارئ',ttl:LANG==='fr'?'Douleur au froid > 30 sec : signal d\'alarme':'ألم بالبرد أكثر من 30 ثانية: علامة خطر',body:LANG==='fr'?'Une douleur au froid persistant plus de 30 secondes indique une pulpite irréversible.':'الألم المستمر أكثر من 30 ثانية للبرد يدل على التهاب لب لا رجعة فيه.',src:'Dr. Cherif'},
+    {ico:'🦷',tag:LANG==='fr'?'Orthodontie':'التقويم',ttl:LANG==='fr'?'Avec des bagues : brossage en 3 angles':'مع التقويم: التنظيف من 3 زوايا',body:LANG==='fr'?'Brosser au-dessus, en face et en dessous de chaque bracket. Brossettes obligatoires.':'نظّف فوق وأمام وأسفل كل براكيت. فرش بين الأسنان ضرورية.',src:'Dr. Rahmani'},
+  ];
+  el.innerHTML=`
+  <div class="notif-card">
+    <div class="notif-ico">💡</div>
+    <div>
+      <div class="notif-tag">${t('daily_tip')}</div>
+      <div class="notif-ttl">${tips[0].ttl}</div>
+      <div class="notif-body">${tips[0].body}</div>
+      <div class="notif-meta"><span>⏱ 45s</span><span style="color:var(--teal)">${tips[0].src}</span></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">
+    ${tips.map(tip=>`<div class="card" style="cursor:pointer" onclick="toast('💡','${tip.ttl.slice(0,30)}','${tip.body.slice(0,60)}…','info')">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:1.3rem">${tip.ico}</span><span style="font-size:.68rem;font-weight:800;color:var(--teal);text-transform:uppercase">${tip.tag}</span></div>
+      <div style="font-size:.88rem;font-weight:700;color:var(--txt);margin-bottom:6px;line-height:1.35">${tip.ttl}</div>
+      <div style="font-size:.78rem;color:var(--txt2);line-height:1.6">${tip.body}</div>
+      <div style="margin-top:10px;font-size:.7rem;color:var(--txt3)">${tip.src}</div>
+    </div>`).join('')}
+  </div>
+  <div class="card" style="margin-top:4px">
+    <div class="card-hdr"><div class="card-ttl">⚙️ ${LANG==='fr'?'Notifications':'الإشعارات'}</div></div>
+    ${[{lbl:LANG==='fr'?'💡 Conseil du jour':'💡 نصيحة اليوم',sub:'08:00'},{lbl:LANG==='fr'?'⚠️ Alerte santé hebdomadaire':'⚠️ تنبيه أسبوعي',sub:LANG==='fr'?'Lundi 09:00':'الاثنين 09:00'},{lbl:LANG==='fr'?'📅 Rappel rendez-vous':'📅 تذكير موعد',sub:LANG==='fr'?'24h avant':'قبل 24 ساعة'},{lbl:LANG==='fr'?'🩺 Réponse praticien':'🩺 رد الطبيب',sub:LANG==='fr'?'Immédiatement':'فوراً'}].map(n=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--brd)"><div><div style="font-size:.84rem;color:var(--txt)">${n.lbl}</div><div style="font-size:.72rem;color:var(--txt3)">${n.sub}</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>`).join('')}
+  </div>`;
+}
+
+// ── TELECONSULTATION ──
+function buildTele(el){
+  el.innerHTML=`
+  <div style="background:linear-gradient(135deg,var(--surf2),var(--surf3));border-radius:var(--rxl);border:1px solid var(--brd);padding:26px;margin-bottom:18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1">
+      <div style="font-family:var(--fd);font-size:1.55rem;color:var(--txt);margin-bottom:6px">${t('tele_title')}</div>
+      <p style="font-size:.85rem;color:var(--txt2);line-height:1.6">${LANG==='fr'?'Envoyez vos photos et radiographies. Réponse sous 24h.':'أرسل صورك وأشعتك. رد خلال 24 ساعة.'}</p>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">
+        ${['📷','👄','🩻','⏱ 24h'].map(b=>`<span class="badge b-teal">${b}</span>`).join('')}
+      </div>
+    </div>
+    <button class="btn-primary">${LANG==='fr'?'+ Nouvelle consultation':'+ استشارة جديدة'}</button>
+  </div>
+  <div class="sec-hdr"><div class="sec-ttl">${LANG==='fr'?'Documents cliniques':'الوثائق السريرية'}</div></div>
+  <div class="upload-grid">
+    ${[[t('upload_face'),'🧑'],[t('upload_profile'),'👤'],[t('upload_buccal'),'😬'],[t('upload_xray'),'🩻'],[t('upload_retro'),'🔬'],[t('upload_other'),'📎']].map(([lbl,ico],i)=>`
+    <div class="upload-zone" id="uz-${i}">
+      <input type="file" accept="image/*,.pdf,.dcm" onchange="handleUpload(this,'uz-${i}','uprev-${i}','uplbl-${i}')">
+      <img id="uprev-${i}" class="upload-prev">
+      <div class="upload-ico">${ico}</div>
+      <h5>${lbl}</h5>
+      <p>${LANG==='fr'?'JPG, PNG, DICOM':'JPG, PNG, DICOM'}</p>
+      <div id="uplbl-${i}" style="display:none;font-size:.72rem;color:var(--green);margin-top:6px">✓ ${LANG==='fr'?'Chargé':'محمّل'}</div>
+    </div>`).join('')}
+  </div>
+  <div class="card">
+    <div class="form-section-ttl">${LANG==='fr'?'Informations cliniques':'المعلومات السريرية'}</div>
+    <div class="form-grid">
+      <div class="form-group"><label>${LANG==='fr'?'Motif principal':'السبب الرئيسي'}</label><select>${['Douleur aiguë','Sensibilité','Gencives','Fracture','Suivi orthodontique','Avis implant','Contrôle'].map(o=>`<option>${o}</option>`).join('')}</select></div>
+      <div class="form-group"><label>${LANG==='fr'?'Durée':'المدة'}</label><select>${['< 24h','2-7 jours','1-4 semaines','> 1 mois'].map(o=>`<option>${o}</option>`).join('')}</select></div>
+      <div class="form-group full"><label>${LANG==='fr'?'Zone concernée':'المنطقة المعنية'}</label>
+        <div class="chips">
+          ${['11','16','21','26','36','46','Gencive sup','Gencive inf','ATM','Général'].map(c=>`<div class="chip" onclick="this.classList.toggle('on')">${c}</div>`).join('')}
+        </div>
+      </div>
+      <div class="form-group"><label>${LANG==='fr'?'Intensité douleur':'شدة الألم'} (<span id="pain-v">4</span>/10)</label><input type="range" min="0" max="10" value="4" oninput="document.getElementById('pain-v').textContent=this.value" style="width:100%;margin-top:4px"></div>
+      <div class="form-group"><label>${LANG==='fr'?'Praticien':'الطبيب'}</label><select>${['Dr. A. Cherif — Orthodontiste','Dr. S. Rahmani — Parodontiste','Dr. K. Boudiaf — Chirurgien-dentiste','Disponible rapidement'].map(o=>`<option>${o}</option>`).join('')}</select></div>
+      <div class="form-group full"><label>${LANG==='fr'?'Description':'الوصف'}</label><textarea placeholder="${LANG==='fr'?'Décrivez vos symptômes...':'صف أعراضك...'}"></textarea></div>
+    </div>
+    <button class="btn-primary" onclick="toast('📤',${LANG==='fr'?`'Envoyé!','Votre dossier est transmis au praticien.'`:`'تم الإرسال!','تم إرسال ملفك للطبيب.'`},'acc')" style="width:100%;justify-content:center;margin-top:8px">${t('send_consult')}</button>
+  </div>
+  <div class="sec-hdr" style="margin-top:4px"><div class="sec-ttl">${t('consult_history')}</div></div>
+  ${[{av:'AC',doc:'Dr. Amina Cherif',date:'28/04/2026',motif:LANG==='fr'?'ATM côté gauche':'مفصل الفك الأيسر',files:['🧑','🩻'],st:'done'},{av:'KB',doc:'Dr. Karim Boudiaf',date:'20/04/2026',motif:LANG==='fr'?'Sensibilité dent 16':'حساسية سن 16',files:['🔬','😬'],st:'done'},{av:'SR',doc:'Dr. Sara Rahmani',date:'02/05/2026',motif:LANG==='fr'?'Suivi parodontite':'متابعة التهاب لثة',files:['🧑','😬'],st:'pending'}].map(c=>`
+  <div class="card" style="margin-bottom:10px"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <div style="width:40px;height:40px;border-radius:10px;background:var(--teal2);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:var(--teal)">${c.av}</div>
+    <div style="flex:1"><div style="font-size:.88rem;font-weight:700;color:var(--txt)">${c.doc}</div><div style="font-size:.75rem;color:var(--txt3)">${c.date} · ${c.motif}</div><div style="display:flex;gap:5px;margin-top:5px">${c.files.map(f=>`<div class="file-th">${f}</div>`).join('')}</div></div>
+    <span class="${c.st==='done'?'badge b-green':'badge b-gold'}">${c.st==='done'?(LANG==='fr'?'✓ Répondu':'✓ تمت الإجابة'):(LANG==='fr'?'⏳ Attente':'⏳ انتظار')}</span>
+  </div></div>`).join('')}`;
+}
+function handleUpload(inp,zid,prevId,lblId){
+  const f=inp.files[0];if(!f)return;
+  const z=document.getElementById(zid);if(z)z.classList.add('has-file');
+  const l=document.getElementById(lblId);if(l)l.style.display='block';
+  if(f.type.startsWith('image/')){const r=new FileReader();r.onload=e=>{const img=document.getElementById(prevId);if(img){img.src=e.target.result;img.style.display='block';const ico=z.querySelector('.upload-ico');if(ico)ico.style.display='none';}};r.readAsDataURL(f);}
+}
+
+// ── PROFIL PATIENT ──
+function buildProfilPatient(el){
+  el.innerHTML=`
+  <div class="profile-header">
+    <div class="profile-av-wrap">
+      <div class="profile-av" id="pat-av">👤<img id="pat-av-img"><input type="file" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%" onchange="setAvatar(this,'pat-av-img','pat-av','PA')"></div>
+      <div class="profile-av-edit">✏️</div>
+    </div>
+    <div class="profile-meta">
+      <h2 class="fd-txt">${LANG==='fr'?'Mon Profil Patient':'ملف المريض'}</h2>
+      <p>${LANG==='fr'?'Gérez vos informations médicales personnelles':'إدارة معلوماتك الطبية الشخصية'}</p>
+      <div class="profile-badges"><span class="badge b-teal">🦷 ${LANG==='fr'?'Patient vérifié':'مريض موثق'}</span><span class="badge b-blue">🔒 ${LANG==='fr'?'RGPD':'محمي'}</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="form-section-ttl">👤 ${LANG==='fr'?'Informations personnelles':'المعلومات الشخصية'}</div>
+    <div class="form-grid">
+      <div class="form-group"><label>${t('pt_fname')}</label><input type="text" placeholder="Ahmed"></div>
+      <div class="form-group"><label>${t('pt_lname')}</label><input type="text" placeholder="Mekki"></div>
+      <div class="form-group"><label>${t('pt_dob')}</label><input type="date"></div>
+      <div class="form-group"><label>${t('pt_gender')}</label><select><option value="">${LANG==='fr'?'-- Sélectionner --':'-- اختر --'}</option><option>${LANG==='fr'?'Homme':'ذكر'}</option><option>${LANG==='fr'?'Femme':'أنثى'}</option></select></div>
+      <div class="form-group"><label>${t('pt_phone')}</label><input type="tel" placeholder="0555 12 34 56"></div>
+      <div class="form-group"><label>${t('pt_email')}</label><input type="email" placeholder="ahmed@email.com"></div>
+      <div class="form-group"><label>${t('pt_address')}</label><input type="text" placeholder="${LANG==='fr'?'12 rue des Orangers':'شارع البرتقال، 12'}"></div>
+      <div class="form-group"><label>${t('pt_city')}</label><input type="text" placeholder="${LANG==='fr'?'Oran':'وهران'}"></div>
+    </div>
+    <div class="form-section-ttl">🏥 ${LANG==='fr'?'Données médicales':'البيانات الطبية'}</div>
+    <div class="form-grid">
+      <div class="form-group"><label>${t('pt_weight')}</label><input type="number" placeholder="70"></div>
+      <div class="form-group"><label>${t('pt_height')}</label><input type="number" placeholder="175"></div>
+      <div class="form-group"><label>${t('pt_bloodtype')}</label><select><option>--</option>${['A+','A-','B+','B-','AB+','AB-','O+','O-'].map(b=>`<option>${b}</option>`).join('')}</select></div>
+      <div class="form-group"><label>${t('pt_doctor')}</label><input type="text" placeholder="Dr. Amina Cherif"></div>
+      <div class="form-group full"><label>${t('pt_allergies')}</label><input type="text" placeholder="${LANG==='fr'?'Ex: Pénicilline, Ibuprofène…':'مثال: بنسلين، إيبوبروفين…'}"></div>
+      <div class="form-group full"><label>${t('pt_chronic')}</label>
+        <div class="chips">${['Diabète','HTA','Cardiopathie','Asthme','Épilepsie','Immunodépression','Grossesse','Aucune'].map(c=>`<div class="chip" onclick="this.classList.toggle('on')">${c}</div>`).join('')}</div>
+      </div>
+      <div class="form-group full"><label>${t('pt_medications')}</label><input type="text" placeholder="${LANG==='fr'?'Médicaments en cours…':'الأدوية الحالية…'}"></div>
+      <div class="form-group full"><label>${t('pt_dental_history')}</label><textarea placeholder="${LANG==='fr'?'Traitements dentaires passés, extractions, orthodontie, implants…':'العلاجات السابقة، الخلع، التقويم، الزرعات…'}"></textarea></div>
+    </div>
+    <div class="form-section-ttl">🚨 ${LANG==='fr'?'Contact d\'urgence':'جهة اتصال الطوارئ'}</div>
+    <div class="form-grid">
+      <div class="form-group"><label>${t('pt_emergency_name')}</label><input type="text"></div>
+      <div class="form-group"><label>${t('pt_emergency_phone')}</label><input type="tel"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="toast('💾',${LANG==='fr'?`'Profil sauvegardé','Vos informations ont été enregistrées.'`:`'تم الحفظ','تم حفظ معلوماتك.'`},'acc')">${t('save')}</button>
+      <button class="btn-sec">${LANG==='fr'?'Annuler':'إلغاء'}</button>
+    </div>
+  </div>`;
+}
+
+// ── PROFIL MÉDECIN ──
+function buildProfilMedecin(el){
+  el.innerHTML=`
+  <div class="profile-header">
+    <div class="profile-av-wrap">
+      <div class="profile-av" id="dr-av">🩺<img id="dr-av-img"><input type="file" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%" onchange="setAvatar(this,'dr-av-img','dr-av','DR')"></div>
+      <div class="profile-av-edit">✏️</div>
+    </div>
+    <div class="profile-meta">
+      <h2 class="fd-txt">${LANG==='fr'?'Profil Praticien':'ملف الطبيب'}</h2>
+      <p>${LANG==='fr'?'Votre fiche visible par les patients sur la plateforme':'ملفك المرئي للمرضى على المنصة'}</p>
+      <div class="profile-badges"><span class="badge b-teal">✓ ${LANG==='fr'?'Vérifié':'موثق'}</span><span class="badge b-green">🟢 ${LANG==='fr'?'En ligne':'متصل'}</span><span class="badge b-gold">⭐ 4.9</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="form-section-ttl">👤 ${LANG==='fr'?'Identité professionnelle':'الهوية المهنية'}</div>
+    <div class="form-grid">
+      <div class="form-group"><label>${t('dr_fname')}</label><input type="text" placeholder="Yacine"></div>
+      <div class="form-group"><label>${t('dr_lname')}</label><input type="text" placeholder="Benali"></div>
+      <div class="form-group"><label>${t('dr_spec')}</label><select>${['Chirurgien-dentiste','Orthodontiste','Parodontiste','Implantologiste','Chirurgien oral','Pédodontiste','Endodontiste'].map(s=>`<option>${s}</option>`).join('')}</select></div>
+      <div class="form-group"><label>${t('dr_phone')}</label><input type="tel" placeholder="0555 00 00 00"></div>
+      <div class="form-group"><label>${t('dr_email')}</label><input type="email" placeholder="dr.benali@email.com"></div>
+      <div class="form-group"><label>${t('dr_city')}</label><input type="text" placeholder="${LANG==='fr'?'Oran':'وهران'}"></div>
+      <div class="form-group full"><label>${t('dr_address')}</label><input type="text" placeholder="${LANG==='fr'?'Adresse du cabinet…':'عنوان العيادة…'}"></div>
+      <div class="form-group"><label>${t('dr_experience')}</label><input type="number" placeholder="10"></div>
+      <div class="form-group"><label>${t('dr_languages')}</label><div class="chips">${['Arabe','Français','Anglais','Amazigh'].map(l=>`<div class="chip ${l==='Arabe'||l==='Français'?'on':''}" onclick="this.classList.toggle('on')">${l}</div>`).join('')}</div></div>
+      <div class="form-group full"><label>${t('dr_bio')}</label><textarea placeholder="${LANG==='fr'?'Présentez-vous, votre approche, vos spécialités…':'عرّف بنفسك، أسلوبك، تخصصاتك…'}"></textarea></div>
+    </div>
+    <div class="form-section-ttl">🎓 ${LANG==='fr'?'Formation & Diplômes':'التكوين والشهادات'}</div>
+    <div class="form-grid">
+      <div class="form-group"><label>${t('dr_diploma')}</label><input type="text" placeholder="${LANG==='fr'?'Ex: Doctorat en chirurgie dentaire':'مثال: دكتوراه في جراحة الأسنان'}"></div>
+      <div class="form-group"><label>${t('dr_university')}</label><input type="text" placeholder="${LANG==='fr'?'Université d\'Oran':'جامعة وهران'}"></div>
+      <div class="form-group"><label>${t('dr_grad_year')}</label><input type="number" placeholder="2012"></div>
+      <div class="form-group"><label>${t('dr_RPPS')}</label><input type="text" placeholder="10001234567"></div>
+    </div>
+    <div class="form-section-ttl">💼 ${LANG==='fr'?'Pratique & Disponibilité':'الممارسة والتوفر'}</div>
+    <div class="form-grid">
+      <div class="form-group"><label>${t('dr_tariff')}</label><input type="number" placeholder="2500"></div>
+      <div class="form-group"><label>${t('dr_online')}</label><select><option>${LANG==='fr'?'Oui':'نعم'}</option><option>${LANG==='fr'?'Non':'لا'}</option></select></div>
+      <div class="form-group full"><label>${t('dr_schedule')}</label><textarea placeholder="${LANG==='fr'?'Lun-Ven : 08h00–17h00\nSam : 08h00–12h00':'الإثنين-الجمعة: 08:00–17:00\nالسبت: 08:00–12:00'}"></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="toast('💾',${LANG==='fr'?`'Profil enregistré','Votre fiche praticien a été mise à jour.'`:`'تم الحفظ','تم تحديث ملفك الطبي.'`},'acc')">${t('save')}</button>
+      <button class="btn-sec">${LANG==='fr'?'Aperçu public':'معاينة عامة'}</button>
+      <button class="btn-danger" onclick="toast('🗑️',${LANG==='fr'?`'Attention','Cette action est irréversible.'`:`'تحذير','هذا الإجراء لا رجعة فيه.'`},'rej')">🗑️ ${LANG==='fr'?'Supprimer le profil':'حذف الملف'}</button>
+    </div>
+  </div>`;
+}
+function setAvatar(inp,imgId,wrapId,initials){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const img=document.getElementById(imgId);if(img){img.src=e.target.result;img.style.display='block';}
+    const wrap=document.getElementById(wrapId);if(wrap){const nodes=[...wrap.childNodes];nodes.forEach(n=>{if(n.nodeType===3)n.textContent='';});}
+  };r.readAsDataURL(f);
+}
+
+// ── DEMANDES MÉDECIN ──
+function buildDemandes(el){
+  renderDemandesTo(el);
+}
+function renderDemandesTo(el){
+  if(!el)return;
+  const pend=DB.requests.filter(r=>r.status==='pending');
+  const proc=DB.requests.filter(r=>r.status!=='pending');
+  el.innerHTML=`
+  <div class="stats-row">
+    <div class="stat-card c-gold"><div class="stat-lbl">${t('pending')}</div><div class="stat-num">${pend.length}</div><div class="stat-ico">⏳</div></div>
+    <div class="stat-card c-green"><div class="stat-lbl">${t('accepted')}</div><div class="stat-num">${DB.requests.filter(r=>r.status==='accepted').length}</div><div class="stat-ico">✅</div></div>
+    <div class="stat-card c-red"><div class="stat-lbl">${t('rejected')}</div><div class="stat-num">${DB.requests.filter(r=>r.status==='rejected').length}</div><div class="stat-ico">❌</div></div>
+    <div class="stat-card c-teal"><div class="stat-lbl">${t('total')}</div><div class="stat-num">${DB.requests.length}</div><div class="stat-ico">📋</div></div>
+  </div>
+  <div class="sec-hdr"><div class="sec-ttl"><div class="pulse p-amber"></div>${t('pending')}</div><span class="badge b-gold">${pend.length}</span></div>
+  <div class="req-list">${pend.length?pend.map(r=>reqCardHTML(r)).join(''):`<div class="empty-s"><div class="ei">✅</div><h4>${LANG==='fr'?'Tout est traité !':'تمت معالجة جميع الطلبات!'}</h4></div>`}</div>
+  <div class="sec-hdr" style="margin-top:8px"><div class="sec-ttl" style="opacity:.6">${LANG==='fr'?'Traitées':'المعالَجة'}</div></div>
+  <div class="req-list">${proc.map(r=>reqCardHTML(r)).join('')}</div>`;
+}
+function reqCardHTML(r){
+  const nom=LANG==='ar'?r.nom_ar:r.nom_fr;
+  const zone=LANG==='ar'?r.zone_ar:r.zone_fr;
+  const symp=LANG==='ar'?r.symp_ar:r.symp_fr;
+  const uc='u-'+r.urgence;
+  const files=r.files.length?r.files.map(f=>`<div class="file-th">${f}</div>`).join(''):`<span style="font-size:.72rem;color:var(--txt3)">${LANG==='fr'?'Aucun document':'لا وثائق'}</span>`;
+  let acts='';
+  if(r.status==='pending'){
+    acts=`<button class="btn-accept" onclick="acceptReq('${r.id}')" style="max-width:140px">${t('accept_btn')}</button><button class="btn-reject" onclick="rejectReq('${r.id}')" style="max-width:140px">${t('reject_btn')}</button><button class="btn-sec" onclick="openReqModal('${r.id}')" style="padding:9px 12px;font-size:.8rem">${t('detail_btn')}</button><span class="req-ts">${r.created}</span>`;
+  } else if(r.status==='accepted'){
+    acts=`<span class="status-bdg sb-acc">✅ ${t('accepted')} — ${r.processed}</span>`;
+  } else {
+    acts=`<span class="status-bdg sb-rej">❌ ${t('rejected')} — ${r.processed}</span>`;
+  }
+  return`<div class="req-card ${uc} s-${r.status}" id="rc-${r.id}">
+    <div class="req-top">
+      <div class="req-av" style="background:${r.color}">${ini(nom)}</div>
+      <div class="req-info"><div class="req-nm">${nom}<span class="req-id">${r.id}</span></div><div class="req-metas"><span class="req-mi">🎂 ${r.age}</span><span class="req-mi">📞 ${r.tel}</span><span class="req-mi">🏷 ${zone}</span></div></div>
+      ${urgBadge(r.urgence)}
+    </div>
+    <div class="req-symp"><div class="req-symp-lbl">${t('symptoms')}</div><div class="req-symp-txt">${symp}</div></div>
+    <div class="req-files">${files}</div>
+    <div class="req-acts">${acts}</div>
+  </div>`;
+}
+function acceptReq(id){
+  const r=DB.requests.find(x=>x.id===id);if(!r||r.status!=='pending')return;
+  const card=document.getElementById('rc-'+id);if(card){card.style.transition='all .3s';card.style.opacity='.5';card.style.transform=LANG==='ar'?'translateX(-8px)':'translateX(8px)';}
+  setTimeout(()=>{r.status='accepted';r.processed=new Date().toLocaleString();const p=mkPat(r);DB.patients.push(p);const el=document.getElementById('page-demandes');if(el)renderDemandesTo(el);toast('✅',LANG==='fr'?'Demande acceptée':'تم القبول',LANG==='fr'?`Dossier ${p.pid} créé.`:`تم إنشاء الملف ${p.pid}.`,'acc');},350);
+}
+function rejectReq(id){
+  const r=DB.requests.find(x=>x.id===id);if(!r||r.status!=='pending')return;
+  const card=document.getElementById('rc-'+id);if(card){card.style.transition='all .3s';card.style.opacity='.5';card.style.transform=LANG==='ar'?'translateX(8px)':'translateX(-8px)';}
+  setTimeout(()=>{r.status='rejected';r.processed=new Date().toLocaleString();const el=document.getElementById('page-demandes');if(el)renderDemandesTo(el);const nom=LANG==='ar'?r.nom_ar:r.nom_fr;toast('❌',LANG==='fr'?'Demande refusée':'تم الرفض',nom,'rej');},350);
+}
+function openReqModal(id){
+  const r=DB.requests.find(x=>x.id===id);if(!r)return;
+  const nom=LANG==='ar'?r.nom_ar:r.nom_fr;const zone=LANG==='ar'?r.zone_ar:r.zone_fr;const symp=LANG==='ar'?r.symp_ar:r.symp_fr;
+  document.getElementById('m-ttl').textContent=(LANG==='fr'?'Demande ':'الطلب ')+r.id;
+  document.getElementById('m-body').innerHTML=`
+    <div class="modal-sec"><div class="modal-sec-ttl">${LANG==='fr'?'Identité':'الهوية'}</div>
+      <div class="modal-row"><div class="modal-f"><div class="modal-fl">${LANG==='fr'?'Nom':'الاسم'}</div><div class="modal-fv">${nom}</div></div><div class="modal-f"><div class="modal-fl">${LANG==='fr'?'Âge':'العمر'}</div><div class="modal-fv">${r.age} ${LANG==='fr'?'ans':'سنة'}</div></div></div>
+      <div class="modal-row"><div class="modal-f"><div class="modal-fl">${LANG==='fr'?'Téléphone':'الهاتف'}</div><div class="modal-fv">${r.tel}</div></div><div class="modal-f"><div class="modal-fl">${LANG==='fr'?'Zone':'التخصص'}</div><div class="modal-fv">${zone}</div></div></div>
+    </div>
+    <div class="modal-sec"><div class="modal-sec-ttl">${LANG==='fr'?'Clinique':'السريري'}</div>
+      <div class="modal-f" style="margin-bottom:8px"><div class="modal-fl">${t('symptoms')}</div><div class="modal-fv">${symp}</div></div>
+      <div class="modal-f"><div class="modal-fl">${LANG==='fr'?'Urgence':'الاستعجال'}</div><div class="modal-fv">${urgBadge(r.urgence)}</div></div>
+    </div>
+    <div class="modal-sec"><div class="modal-sec-ttl">${LANG==='fr'?'Documents':'الوثائق'}</div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">${r.files.length?r.files.map(f=>`<div class="file-th">${f}</div>`).join(''):'—'}</div>
+    </div>
+    ${r.status==='pending'?`<div class="modal-acts"><button class="btn-accept" onclick="acceptReq('${r.id}');closeModal()">${t('accept_btn')}</button><button class="btn-reject" onclick="rejectReq('${r.id}');closeModal()">${t('reject_btn')}</button></div>`:''}`;
+  document.getElementById('modal-ov').classList.add('open');
+}
+
+// ── PATIENTS ──
+function buildPatients(el){
+  const n=DB.patients.length;
+  el.innerHTML=`
+  <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat-card c-teal"><div class="stat-lbl">${LANG==='fr'?'Patients actifs':'المرضى النشطون'}</div><div class="stat-num">${n}</div><div class="stat-ico">👥</div></div>
+    <div class="stat-card c-green"><div class="stat-lbl">${LANG==='fr'?'Consultations':'الاستشارات'}</div><div class="stat-num">4</div><div class="stat-ico">📱</div></div>
+    <div class="stat-card c-gold"><div class="stat-lbl">${LANG==='fr'?'Suivis en cours':'متابعات جارية'}</div><div class="stat-num">2</div><div class="stat-ico">🔄</div></div>
+  </div>
+  <div class="sec-hdr"><div class="sec-ttl"><div class="pulse p-green"></div>${LANG==='fr'?'Collection Patients':'قاعدة بيانات المرضى'}</div><span class="badge b-green">${n}</span></div>
+  <div class="pt-table">
+    <div class="pt-head">
+      <div class="pt-hc"></div>
+      <div class="pt-hc">${LANG==='fr'?'Patient':'المريض'}</div>
+      <div class="pt-hc">${LANG==='fr'?'Âge':'العمر'}</div>
+      <div class="pt-hc">${LANG==='fr'?'Téléphone':'الهاتف'}</div>
+      <div class="pt-hc">${LANG==='fr'?'Request ID':'رقم الطلب'}</div>
+      <div class="pt-hc">${LANG==='fr'?'Urgence':'الاستعجال'}</div>
+      <div class="pt-hc">${LANG==='fr'?'Ajouté':'تاريخ الإضافة'}</div>
+    </div>
+    <div>${n?DB.patients.map(p=>`<div class="pt-row">
+      <div class="pt-av" style="background:${p.color}">${ini(LANG==='ar'?p.nom_ar:p.nom_fr)}</div>
+      <div class="pt-c"><strong>${LANG==='ar'?p.nom_ar:p.nom_fr}</strong></div>
+      <div class="pt-c dim">${p.age} ${LANG==='fr'?'ans':'سنة'}</div>
+      <div class="pt-c dim">${p.tel}</div>
+      <div class="pt-c mono">${p.rid}</div>
+      <div class="pt-c">${urgSmall(p.urg)}</div>
+      <div class="pt-c dim" style="font-size:.69rem">${p.added}</div>
+    </div>`).join(''):`<div class="empty-s"><div class="ei">👥</div><h4>${LANG==='fr'?'Aucun patient':'لا يوجد مرضى'}</h4></div>`}</div>
+  </div>`;
+}
+
+// ── FORUM ──
+function buildForum(el){
+  const threads=[
+    {av:'AC',color:'#0D7377',auth_fr:'Dr. Amina Cherif',auth_ar:'د. أمينة شريف',role_fr:'Orthodontiste · Oran',role_ar:'تقويم أسنان · وهران',time:'2h',ttl_fr:'Cas ATM + Cl. III — Quelle séquence thérapeutique ?',ttl_ar:'حالة مفصل الفك + صنف ثالث — ما التسلسل العلاجي؟',body_fr:'Patient 24 ans, DAM bilatérale confirmée IRM. Classe III squelettique. Faut-il débuter par la gouttière RC ou l\'ODF directement ?',body_ar:'مريض 24 سنة، اضطراب مفصل الفك مثبت بالرنين. صنف ثالث هيكلي. هل نبدأ بالجبيرة أم التقويم مباشرة؟',tags:['ATM','Orthodontie'],likes:14,replies_count:8},
+    {av:'MB',color:'#C8952A',auth_fr:'Dr. Mohamed Belaid',auth_ar:'د. محمد بلعيد',role_fr:'Implantologiste · Tlemcen',role_ar:'زراعة الأسنان · تلمسان',time:'5h',ttl_fr:'Échec endodontique sur 36 — Retraitement ou résection ?',ttl_ar:'فشل علاج عصب 36 — إعادة علاج أم استئصال ذروة؟',body_fr:'Lésion péri-apicale persistante 18 mois après TEC sur 36. Canal bien obturé. Votre avis ?',body_ar:'آفة حول الذروة مستمرة 18 شهراً بعد علاج العصب. الحشو جيد. رأيكم؟',tags:['Endodontie'],likes:9,replies_count:5},
+  ];
+  el.innerHTML=`
+  <div class="card" style="margin-bottom:16px">
+    <textarea style="width:100%;border:1.5px solid var(--brd);border-radius:var(--r);padding:12px;background:var(--inp-bg);font-family:var(--ff);font-size:.875rem;color:var(--txt);resize:none;min-height:70px;outline:none;transition:border .2s" placeholder="${t('compose_placeholder')}" onfocus="this.style.borderColor='var(--teal)'" onblur="this.style.borderColor='var(--brd)'"></textarea>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap;gap:8px">
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${['ATM','Orthodontie','Parodontologie','Endodontie','Implant'].map(tag=>`<button class="chip" onclick="this.classList.toggle('on')">${tag}</button>`).join('')}</div>
+      <button class="btn-primary" onclick="toast('✅',${LANG==='fr'?`'Publié!','Votre post est partagé.'`:`'تم النشر!','تمت مشاركة منشورك.'`},'acc')" style="padding:8px 18px;font-size:.83rem">${t('post_btn')}</button>
+    </div>
+  </div>
+  ${threads.map(th=>`<div class="card" style="margin-bottom:12px">
+    <div style="display:flex;gap:10px;margin-bottom:10px">
+      <div style="width:38px;height:38px;border-radius:10px;background:${th.color};display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#fff;flex-shrink:0">${th.av}</div>
+      <div><div style="font-size:.85rem;font-weight:700;color:var(--txt)">${LANG==='ar'?th.auth_ar:th.auth_fr} <span style="font-size:.72rem;color:var(--txt3);font-weight:400">${LANG==='ar'?th.role_ar:th.role_fr}</span></div><div style="font-size:.72rem;color:var(--txt3)">${LANG==='fr'?'Il y a ':'منذ '} ${th.time}</div></div>
+    </div>
+    <div style="font-size:.95rem;font-weight:700;color:var(--txt);margin-bottom:6px;cursor:pointer;line-height:1.35" onclick="toast('💬','${(LANG==='ar'?th.ttl_ar:th.ttl_fr).slice(0,30)}','','info')">${LANG==='ar'?th.ttl_ar:th.ttl_fr}</div>
+    <div style="font-size:.83rem;color:var(--txt2);line-height:1.65;margin-bottom:10px">${LANG==='ar'?th.body_ar:th.body_fr}</div>
+    <div style="display:flex;gap:6px;margin-bottom:10px">${th.tags.map(tag=>`<span class="badge b-teal">${tag}</span>`).join('')}</div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <button onclick="this.classList.toggle('liked');const sp=this.querySelector('span');sp.textContent=this.classList.contains('liked')?${th.likes+1}:${th.likes}" style="background:none;border:none;cursor:pointer;color:var(--txt3);font-size:.78rem;display:flex;align-items:center;gap:4px;transition:color .2s" class="like-btn">♥ <span>${th.likes}</span></button>
+      <button style="background:none;border:none;cursor:pointer;color:var(--txt3);font-size:.78rem">💬 ${th.replies_count} ${t('replies')}</button>
+      <button onclick="toast('📌',${LANG==='fr'?`'Sauvegardé','Ajouté à votre bibliothèque.'`:`'محفوظ','أُضيف إلى مكتبتك.'`},'info')" style="background:none;border:none;cursor:pointer;color:var(--txt3);font-size:.78rem">${t('save_post')}</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;border-top:1px solid var(--brd);padding-top:10px">
+      <input style="flex:1;padding:7px 11px;border-radius:8px;border:1.5px solid var(--brd);background:var(--inp-bg);font-family:var(--ff);font-size:.8rem;color:var(--txt);outline:none" placeholder="${t('reply_placeholder')}">
+      <button class="btn-primary" style="padding:7px 14px;font-size:.78rem">${t('reply_btn')}</button>
+    </div>
+  </div>`).join('')}`;
+}
+
+// ── BIBLIO ──
+function buildBiblio(el){
+  const pubs=[
+    {j:'Journal of Oral Rehabilitation · 2025 · IF 3.8',ttl:'Temporomandibular disorders and orthodontic treatment : a bidirectional relationship',auth:'Manfredini D., Lombardo L., Siciliani G. et al.',abs:LANG==='fr'?'Cette revue systématique de 42 études confirme la relation bidirectionnelle entre les DAM et le traitement orthodontique.':'مراجعة منهجية لـ 42 دراسة تؤكد العلاقة الثنائية الاتجاه بين اضطرابات المفصل وعلاج التقويم.',year:2025,tags:['Revue systématique','ATM']},
+    {j:'Journal of Clinical Periodontology · 2024 · IF 7.0',ttl:'Efficacy of adjunctive systemic antibiotics in stage III–IV periodontitis : EFP guidelines 2024',auth:'Sanz M., Herrera D. et al. — European Federation of Periodontology',abs:LANG==='fr'?'Mise à jour EFP 2024 : recommandation niveau A pour Amoxicilline + Métronidazole dans parodontite stade III–IV.':'توصية EFP 2024: المستوى A لأموكسيسيلين + ميترونيدازول في التهاب اللثة من الدرجة III–IV.',year:2024,tags:['Guideline EFP','Parodontologie']},
+    {j:'Clinical Oral Implants Research · 2025 · IF 5.1',ttl:'Zirconia vs titanium implants : 5-year clinical outcomes',auth:'Wenz H.J., Bartsch J., Wolfart S.',abs:LANG==='fr'?'Essai randomisé multicentrique : taux de survie comparable (96.1% vs 97.4%) pour les deux matériaux sur 5 ans.':'تجربة عشوائية متعددة المراكز: معدل بقاء مماثل (96.1% مقابل 97.4%) للمادتين على مدى 5 سنوات.',year:2025,tags:['RCT','Implantologie']},
+  ];
+  el.innerHTML=`
+  <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+    <input style="flex:1;min-width:200px;padding:10px 14px;border-radius:var(--r);border:1.5px solid var(--brd);background:var(--inp-bg);font-family:var(--ff);font-size:.875rem;color:var(--txt);outline:none" placeholder="${LANG==='fr'?'Rechercher ATM, parodontite, implant…':'البحث عن: مفصل الفك، لثة، زرعة…'}" onfocus="this.style.borderColor='var(--teal)'" onblur="this.style.borderColor='var(--brd)'">
+    <button class="btn-primary" style="padding:10px 20px">${LANG==='fr'?'Rechercher':'بحث'}</button>
+  </div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px">
+    ${['ATM','Orthodontie','Parodontologie','Implantologie','Endodontie'].map((cat,i)=>`<button class="chip${i===0?' on':''}" onclick="this.classList.toggle('on')">${cat}</button>`).join('')}
+  </div>
+  ${pubs.map(p=>`<div class="pub-card">
+    <div class="pub-jrnl">${p.j}</div>
+    <div class="pub-ttl">${p.ttl}</div>
+    <div class="pub-auth">${p.auth}</div>
+    <div class="pub-abs">${p.abs}</div>
+    <div class="pub-foot">
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${p.tags.map(tag=>`<span class="badge b-teal">${tag}</span>`).join('')}</div>
+      <div class="pub-acts">
+        <button class="pub-btn" onclick="this.classList.toggle('saved');toast('📌',${LANG==='fr'?`'Sauvegardé','Ajouté à votre bibliothèque.'`:`'محفوظ','أُضيف.'`},'info')">🔖 ${LANG==='fr'?'Sauvegarder':'حفظ'}</button>
+        <button class="pub-btn" onclick="toast('📄',${LANG==='fr'?`'PDF','Ouverture en cours…'`:`'PDF','جارٍ الفتح…'`},'info')">📄 PDF</button>
+        <button class="pub-btn" onclick="toast('🔗',${LANG==='fr'?`'DOI copié','Référence copiée.'`:`'نُسخ الرابط','تم نسخ المرجع.'`},'info')">🔗 ${LANG==='fr'?'Citer':'اقتبس'}</button>
+      </div>
+    </div>
+  </div>`).join('')}`;
+}
+
+// ── CAS CLINIQUES ──
+function buildCas(el){
+  const cases=[
+    {ico:'🦷',spec_fr:'ATM · Orthodontie',spec_ar:'مفصل الفك · التقويم',ttl_fr:'DAM bilatérale + Cl. III — séquence thérapeutique',ttl_ar:'اضطراب مفصل الفك الثنائي + صنف ثالث — التسلسل العلاجي',ex_fr:'Patient 24 ans, déplacement discal IRM, Cl. III squelettique.',ex_ar:'مريض 24 سنة، نزوح القرص بالرنين، صنف ثالث هيكلي.',av:'AC',color:'#0D7377',likes:14,replies:8},
+    {ico:'🦴',spec_fr:'Parodontologie',spec_ar:'أمراض اللثة',ttl_fr:'Parodontite stade IV grade C + ROG',ttl_ar:'التهاب لثة من الدرجة IV درجة C + ROG',ex_fr:'Femme 38 ans, diabétique. Pertes osseuses verticales multiples.',ex_ar:'امرأة 38 سنة، مصابة بالسكري. فقدان عظمي عمودي متعدد.',av:'SR',color:'#059669',likes:22,replies:11},
+    {ico:'🔩',spec_fr:'Implantologie',spec_ar:'زراعة الأسنان',ttl_fr:'Implant immédiat zone esthétique — gestion des tissus mous',ttl_ar:'زرعة فورية في المنطقة الجمالية — إدارة الأنسجة الرخوة',ex_fr:'Extraction 11 fracturée, implant immédiat + greffon conjonctif.',ex_ar:'خلع السن 11 المكسور، زرعة فورية + طعم نسيج ضام.',av:'MB',color:'#C8952A',likes:31,replies:7},
+  ];
+  el.innerHTML=`
+  <div class="card" style="margin-bottom:16px;background:var(--teal2);border:1.5px dashed var(--tealG)">
+    <div class="card-ttl" style="margin-bottom:14px">${t('share_case')}</div>
+    <div class="form-grid">
+      <div class="form-group"><label>${LANG==='fr'?'Titre':'العنوان'}</label><input placeholder="${LANG==='fr'?'Titre du cas…':'عنوان الحالة…'}"></div>
+      <div class="form-group"><label>${LANG==='fr'?'Spécialité':'التخصص'}</label><select>${['ATM','Orthodontie','Parodontologie','Endodontie','Implantologie','Prothèse'].map(s=>`<option>${s}</option>`).join('')}</select></div>
+      <div class="form-group full"><label>${LANG==='fr'?'Présentation clinique':'العرض السريري'}</label><textarea placeholder="${LANG==='fr'?'Âge, sexe, motif, examen…':'العمر، الجنس، الشكوى، الفحص…'}"></textarea></div>
+      <div class="form-group full">
+        <div style="border:2px dashed var(--brd2);border-radius:var(--rl);padding:18px;text-align:center;cursor:pointer;background:var(--surf);position:relative" onmouseenter="this.style.borderColor='var(--teal)'" onmouseleave="this.style.borderColor='var(--brd2)'">
+          <input type="file" multiple accept="image/*,.pdf,.dcm" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%">
+          <div style="font-size:1.5rem;margin-bottom:6px">📎</div>
+          <div style="font-size:.82rem;font-weight:700;color:var(--txt)">${t('upload_files')}</div>
+          <div style="font-size:.72rem;color:var(--txt3);margin-top:3px">JPG, PDF, DICOM</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="toast('🔬',${LANG==='fr'?`'Cas publié!','Votre cas est soumis pour revue.'`:`'تم النشر!','حالتك مُقدَّمة للمراجعة.'`},'acc')" style="margin-top:8px">${t('submit_case')}</button>
+  </div>
+  <div class="case-grid">
+    ${cases.map(c=>`<div class="case-card" onclick="toast('🔬','${(LANG==='ar'?c.ttl_ar:c.ttl_fr).slice(0,40)}','','info')">
+      <div class="case-img-wrap">${c.ico}<div class="case-img-tags"><span class="badge b-teal" style="font-size:.65rem">${LANG==='ar'?c.spec_ar:c.spec_fr}</span></div></div>
+      <div class="case-body">
+        <div class="case-spec">${LANG==='ar'?c.spec_ar:c.spec_fr}</div>
+        <div class="case-ttl">${LANG==='ar'?c.ttl_ar:c.ttl_fr}</div>
+        <div class="case-excerpt">${LANG==='ar'?c.ex_ar:c.ex_fr}</div>
+        <div class="case-foot">
+          <div style="display:flex;align-items:center"><div class="case-auth-av" style="background:${c.color}">${c.av}</div><span class="case-auth-nm">Dr. ${c.av}</span></div>
+          <div class="case-stats"><span>💬 ${c.replies}</span><span>♥ ${c.likes}</span></div>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ── QCM ──
+const QCMs=[
+  {q_fr:'Quelle technique de brossage est recommandée pour les patients avec récessions gingivales ?',q_ar:'ما تقنية التنظيف الموصى بها للمرضى المصابين بانحسار اللثة؟',opts_fr:['Méthode de Bass','Méthode de Fones','Méthode de Stillman','Méthode de Charters'],opts_ar:['طريقة باس','طريقة فونز','طريقة ستيلمان','طريقة شارترز'],answer:2,exp_fr:'Stillman est indiquée pour les récessions car les poils sont positionnés sur la gencive avec des vibrations douces.',exp_ar:'طريقة ستيلمان مناسبة لانحسار اللثة لأن الشعيرات توضع على اللثة مع اهتزازات ناعمة.'},
+  {q_fr:'Le signe de Vincent est caractéristique de quelle pathologie ?',q_ar:'علامة فانسان مميّزة لأي مرض؟',opts_fr:['Parodontite chronique','Gingivite ulcéro-nécrotique aiguë (GUNA)','Herpès gingival','Péri-implantite'],opts_ar:['التهاب لثة مزمن','التهاب اللثة التقرحي النخري الحاد (GUNA)','التهاب اللثة الهرپيسي','التهاب حول الزرعة'],answer:1,exp_fr:'La GUNA présente une triade : douleur intense, nécrose papillaire et halitose. Le signe de Vincent = douleur à la palpation.',exp_ar:'GUNA: ثلاثية الألم الشديد، نخر الحليمة والرائحة الكريهة. علامة فانسان = ألم عند الجس.'},
+  {q_fr:'En orthodontie, l\'angle ANB normal est de :',q_ar:'في التقويم، الزاوية ANB الطبيعية هي:',opts_fr:['0° à 1°','2° à 4°','5° à 7°','> 8°'],opts_ar:['0° إلى 1°','2° إلى 4°','5° إلى 7°','> 8°'],answer:1,exp_fr:'ANB normal : 2–4°. > 4° = Classe II squelettique. < 0° = Classe III squelettique.',exp_ar:'ANB طبيعي: 2–4°. > 4° = صنف ثانٍ هيكلي. < 0° = صنف ثالث هيكلي.'},
+];
+let qcmAnswers={}, qcmShown=false;
+function buildQCM(el){
+  el.innerHTML=`
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-hdr"><div class="card-ttl">📝 ${LANG==='fr'?'QCM — Odontologie':'MCQ — طب الأسنان'}</div><span class="badge b-teal">${QCMs.length} ${LANG==='fr'?'questions':'أسئلة'}</span></div>
+    <div id="qcm-container">${buildQCMHTML()}</div>
+    <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="checkQCM()">${LANG==='fr'?'✓ Corriger':'✓ تصحيح'}</button>
+      <button class="btn-sec" onclick="resetQCM()">${LANG==='fr'?'↺ Recommencer':'↺ إعادة'}</button>
+      <span id="qcm-score" style="font-size:.85rem;font-weight:700;color:var(--teal);align-self:center"></span>
+    </div>
+  </div>`;
+}
+function buildQCMHTML(){
+  return QCMs.map((q,qi)=>`
+  <div style="margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--brd)">
+    <div style="font-size:.9rem;font-weight:700;color:var(--txt);margin-bottom:10px">${qi+1}. ${LANG==='ar'?q.q_ar:q.q_fr}</div>
+    ${(LANG==='ar'?q.opts_ar:q.opts_fr).map((opt,oi)=>`<label style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;border:1.5px solid var(--brd);margin-bottom:6px;cursor:pointer;transition:all .2s;background:var(--surf2)" id="opt-${qi}-${oi}" onclick="selectOpt(${qi},${oi})"><input type="radio" name="q${qi}" value="${oi}" style="accent-color:var(--teal)"><span style="font-size:.83rem;color:var(--txt)">${opt}</span></label>`).join('')}
+    <div id="exp-${qi}" style="display:none;margin-top:8px;padding:10px 12px;border-radius:9px;font-size:.8rem;line-height:1.6"></div>
+  </div>`).join('');
+}
+function selectOpt(qi,oi){qcmAnswers[qi]=oi;for(let i=0;i<(LANG==='ar'?QCMs[qi].opts_ar:QCMs[qi].opts_fr).length;i++){const el=document.getElementById(`opt-${qi}-${i}`);if(el)el.style.background=i===oi?'var(--teal2)':'var(--surf2)';}}
+function checkQCM(){
+  let score=0;
+  QCMs.forEach((q,qi)=>{
+    const ans=qcmAnswers[qi];
+    const exp=document.getElementById('exp-'+qi);
+    for(let i=0;i<(LANG==='ar'?q.opts_ar:q.opts_fr).length;i++){
+      const el=document.getElementById(`opt-${qi}-${i}`);
+      if(el){
+        if(i===q.answer){el.style.background='var(--green2)';el.style.borderColor='var(--green)';}
+        else if(i===ans&&ans!==q.answer){el.style.background='var(--red2)';el.style.borderColor='var(--red)';}
+        else el.style.background='var(--surf2)';
+      }
+    }
+    if(ans===q.answer)score++;
+    if(exp){exp.style.display='block';exp.style.background=ans===q.answer?'var(--green2)':'var(--red2)';exp.style.color=ans===q.answer?'var(--green)':'var(--red)';exp.textContent=(ans===q.answer?'✓ ':'✗ ')+(LANG==='ar'?q.exp_ar:q.exp_fr);}
+  });
+  const sc=document.getElementById('qcm-score');if(sc)sc.textContent=`${score}/${QCMs.length}`;
+  toast(score===QCMs.length?'🏆':score>QCMs.length/2?'👍':'📚',LANG==='fr'?`Score: ${score}/${QCMs.length}`:`النتيجة: ${score}/${QCMs.length}`,LANG==='fr'?'Consultez les explications ci-dessus.':'راجع الشرح أعلاه.','info');
+}
+function resetQCM(){qcmAnswers={};const cont=document.getElementById('qcm-container');if(cont)cont.innerHTML=buildQCMHTML();const sc=document.getElementById('qcm-score');if(sc)sc.textContent='';}
+
+// ══════ MODAL ══════
+function closeModal(e){if(!e||e.target===document.getElementById('modal-ov'))document.getElementById('modal-ov').classList.remove('open');}
+
+// ══════ TOAST ══════
+function toast(ico,title,body,type='info'){
+  const s=document.getElementById('ts');
+  const d=document.createElement('div');d.className='toast t-'+type;
+  const side=LANG==='ar'?'margin-right:auto':'margin-left:auto';
+  d.innerHTML=`<span class="t-ico">${ico}</span><div><div class="t-title">${title}</div><div class="t-body">${body}</div></div><button class="t-x" style="${side}" onclick="this.parentElement.remove()">✕</button>`;
+  s.appendChild(d);
+  setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},5500);
+}
+
+// ══════ LIVE UPDATE counter ══════
+document.addEventListener('DOMContentLoaded',()=>{});
+</script>
+</body>
+</html>
